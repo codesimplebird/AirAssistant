@@ -26,6 +26,7 @@ import androidx.annotation.VisibleForTesting
 import androidx.camera.core.ImageProxy
 import com.google.mediapipe.framework.image.BitmapImageBuilder
 import com.google.mediapipe.framework.image.MPImage
+import com.google.mediapipe.tasks.components.containers.NormalizedLandmark
 import com.google.mediapipe.tasks.core.BaseOptions
 import com.google.mediapipe.tasks.core.Delegate
 import com.google.mediapipe.tasks.vision.core.RunningMode
@@ -51,7 +52,13 @@ class HandLandmarkerHelper(
     ) {
     private val waveDetector = WaveDetector()
     private val pinchDetector = PinchDetector()
+    private val fistDetector = StaticGestureDetector()
+    private val palmDetector = StaticGestureDetector()
     private var lastDebounceNotifyTime = 0L
+
+    /** 拖拽状态：捏合按住并移动时进入 */
+    private var dragActive = false
+    private var dragLastMoveTime = 0L
 
         // For this example this needs to be a var so it can be reset on changes.
     // If the Hand Landmarker will not change, a lazy val would be preferable.
@@ -370,7 +377,17 @@ class HandLandmarkerHelper(
                         ) / 5f
 
 
-            val pinch = if (GestureSettings.pinchEnabled) {
+            // 静态手势（握拳/张掌）优先检测：姿态激活期间抑制捏合与挥手，
+            // 避免"握拳时拇指食指必然贴近"导致捏合误触发 / 握拳被跳过。
+            val static = detectStaticGestures(hand)
+            if (static.active) {
+                pinchDetector.reset()
+                waveDetector.reset()
+            }
+            val staticTriggered = static.fist == StaticGestureDetector.State.TRIGGERED ||
+                static.palm == StaticGestureDetector.State.TRIGGERED
+
+            val pinch = if (GestureSettings.pinchEnabled && !static.active) {
                 // 阈值每次读取，设置页修改后立即生效
                 pinchDetector.pinchThreshold = GestureSettings.pinchThreshold
                 pinchDetector.detect(
@@ -386,13 +403,16 @@ class HandLandmarkerHelper(
             }
             if (pinch.state != PinchDetector.State.NONE) {
                 waveDetector.reset()
-                handlePinch(pinch.state)
+                if (GestureSettings.pinchAction == GestureSettings.ACTION_DRAG) {
+                    handlePinchDrag(pinch.state, hand[9])
+                } else {
+                    handlePinch(pinch.state)
+                }
             }
-
 
             // 滑动间隔（冷却）由 GestureSettings 控制：上一次滑动后该时间内
             // 忽略新的挥手检测，防止收手回滑触发反向滑动
-            if (pinch.state == PinchDetector.State.NONE) {
+            if (pinch.state == PinchDetector.State.NONE && !static.active && !dragActive) {
                 waveDetector.debounceMs = GestureSettings.swipeCooldownMs
                 // 幅度/速度阈值每次读取，设置页修改后立即生效
                 waveDetector.minDistance = GestureSettings.waveMinDistance
@@ -473,6 +493,11 @@ class HandLandmarkerHelper(
         } else {
             pinchDetector.reset()
             waveDetector.reset()
+            fistDetector.reset()
+            palmDetector.reset()
+            if (dragActive) {
+                dragActive = false
+            }
         }
         handLandmarkerHelperListener?.onResults(
             ResultBundle(
@@ -546,6 +571,135 @@ class HandLandmarkerHelper(
         }
     }
 
+    /**
+     * 拖拽模式（捏合操作=拖动）：
+     * 捏合进入 → 按下（stroke 开始）；捏合保持 → 跟随手移动（continueStroke）；
+     * 捏合释放 → 抬起（stroke 结束）。
+     */
+    private fun handlePinchDrag(state: PinchDetector.State, palmCenter: NormalizedLandmark) {
+        if (!GestureSettings.gestureEnabled || !GestureSettings.pinchEnabled) return
+        if (!GestureAccessibilityService.isConnected()) return
+        val dragX = (palmCenter.x() * screenSize().width).coerceIn(0f, screenSize().width - 1f)
+        val dragY = (palmCenter.y() * screenSize().height).coerceIn(0f, screenSize().height - 1f)
+        when (state) {
+            PinchDetector.State.PINCHING -> {
+                val now = SystemClock.uptimeMillis()
+                if (!dragActive) {
+                    dragActive = true
+                    dragLastMoveTime = now
+                    Log.d(TAG, "DRAG -> start ($dragX,$dragY)")
+                    GestureAccessibilityService.dragStart(dragX, dragY)
+                } else if (now - dragLastMoveTime >= DRAG_MOVE_INTERVAL_MS) {
+                    dragLastMoveTime = now
+                    GestureAccessibilityService.dragMove(dragX, dragY)
+                }
+            }
+            PinchDetector.State.RELEASED,
+            PinchDetector.State.DEBOUNCED,
+            PinchDetector.State.NONE -> {
+                if (dragActive) {
+                    dragActive = false
+                    Log.d(TAG, "DRAG -> end ($dragX,$dragY)")
+                    GestureAccessibilityService.dragEnd(dragX, dragY)
+                    if (GestureSettings.vibrationEnabled) {
+                        vibrate(context, doublePulse = false)
+                    }
+                    handLandmarkerHelperListener?.onPinchDetected(true, "")
+                }
+            }
+        }
+    }
+
+    /**
+     * 静态手势检测（每帧一次）：返回握拳/张掌当前状态。
+     * 姿态激活（HOLDING/TRIGGERED/DEBOUNCED）时由调用方抑制捏合与挥手。
+     */
+    private fun detectStaticGestures(hand: List<NormalizedLandmark>): StaticResult {
+        val fistState = if (GestureSettings.fistEnabled) {
+            // 阈值每次读取，设置页修改后立即生效
+            fistDetector.detect(
+                HandPoseClassifier.isFist(hand, GestureSettings.fistBendRatio)
+            )
+        } else {
+            fistDetector.reset()
+            StaticGestureDetector.State.NONE
+        }
+        val palmState = if (GestureSettings.palmEnabled) {
+            palmDetector.detect(
+                HandPoseClassifier.isOpenPalm(hand, GestureSettings.palmExtendRatio)
+            )
+        } else {
+            palmDetector.reset()
+            StaticGestureDetector.State.NONE
+        }
+        when (fistState) {
+            StaticGestureDetector.State.TRIGGERED -> handleStaticGesture(
+                StaticGesture.FIST, GestureSettings.fistAction, effective = true, reason = ""
+            )
+            StaticGestureDetector.State.DEBOUNCED -> handleStaticGesture(
+                StaticGesture.FIST, GestureSettings.fistAction, effective = false, reason = "cooldown"
+            )
+            else -> {}
+        }
+        when (palmState) {
+            StaticGestureDetector.State.TRIGGERED -> handleStaticGesture(
+                StaticGesture.PALM, GestureSettings.palmAction, effective = true, reason = ""
+            )
+            StaticGestureDetector.State.DEBOUNCED -> handleStaticGesture(
+                StaticGesture.PALM, GestureSettings.palmAction, effective = false, reason = "cooldown"
+            )
+            else -> {}
+        }
+        return StaticResult(fistState, palmState)
+    }
+
+    data class StaticResult(
+        val fist: StaticGestureDetector.State,
+        val palm: StaticGestureDetector.State
+    ) {
+        val active: Boolean
+            get() = fist != StaticGestureDetector.State.NONE ||
+                palm != StaticGestureDetector.State.NONE
+    }
+
+    private fun handleStaticGesture(
+        gesture: StaticGesture,
+        action: Int,
+        effective: Boolean,
+        reason: String
+    ) {
+        waveDetector.reset()
+        if (effective) {
+            when (action) {
+                GestureSettings.ACTION_SWIPE_DOWN -> {
+                    Log.d(TAG, "${gesture.name} -> swipeDown")
+                    GestureAccessibilityService.swipeDown()
+                }
+                GestureSettings.ACTION_CLICK -> {
+                    Log.d(TAG, "${gesture.name} -> click")
+                    GestureAccessibilityService.click()
+                }
+                GestureSettings.ACTION_LONG_PRESS -> {
+                    Log.d(TAG, "${gesture.name} -> longPress")
+                    GestureAccessibilityService.longPress()
+                }
+                else -> {
+                    Log.d(TAG, "${gesture.name} -> swipeUp")
+                    GestureAccessibilityService.swipeUp()
+                }
+            }
+        }
+        if (GestureSettings.vibrationEnabled) {
+            vibrate(context, doublePulse = !effective)
+        }
+        handLandmarkerHelperListener?.onStaticGestureDetected(gesture, effective, reason)
+    }
+
+    private fun screenSize(): android.util.Size {
+        val dm = context.resources.displayMetrics
+        return android.util.Size(dm.widthPixels, dm.heightPixels)
+    }
+
     private fun distance(x1: Float, y1: Float, x2: Float, y2: Float): Float =
         kotlin.math.hypot(x2 - x1, y2 - y1)
 
@@ -585,6 +739,9 @@ class HandLandmarkerHelper(
         /** 冷却提示节流间隔：收手回滑期间避免每帧重复提示/震动 */
         private const val DEBOUNCE_NOTIFY_INTERVAL_MS = 400L
 
+        /** 拖拽 move 派发最小间隔：与无障碍 stroke 段时长一致，避免事件堆积 */
+        private const val DRAG_MOVE_INTERVAL_MS = 100L
+
         const val DELEGATE_CPU = 0
         const val DELEGATE_GPU = 1
         const val DEFAULT_HAND_DETECTION_CONFIDENCE = 0.5F
@@ -617,5 +774,14 @@ class HandLandmarkerHelper(
         ) {}
 
         fun onPinchDetected(effective: Boolean, reason: String) {}
+
+        /** 静态手势（握拳/张掌）检测结果反馈：手势 / 是否生效 / 未生效原因 */
+        fun onStaticGestureDetected(
+            gesture: StaticGesture,
+            effective: Boolean,
+            reason: String
+        ) {}
     }
+
+    enum class StaticGesture { FIST, PALM }
 }

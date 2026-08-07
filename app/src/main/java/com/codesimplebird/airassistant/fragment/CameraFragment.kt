@@ -205,6 +205,24 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         }
     }
 
+    override fun onStaticGestureDetected(
+        gesture: HandLandmarkerHelper.StaticGesture,
+        effective: Boolean,
+        reason: String
+    ) {
+        if (!GestureSettings.showHint) return
+        val host = activity as? MainActivity ?: return
+        host.runOnUiThread {
+            val action = if (gesture == HandLandmarkerHelper.StaticGesture.FIST) {
+                GestureSettings.fistAction
+            } else {
+                GestureSettings.palmAction
+            }
+            val text = GestureFeedbackText.buildStatic(host, gesture, action, effective, reason)
+            host.showGestureFeedback(effective, text, reason)
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,

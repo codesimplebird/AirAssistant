@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 握拳/张掌手势设置（从 dialog_settings.xml 拆出，降低 viewBinding 构造器参数） -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- 握拳手势：四指握拳保持片刻触发一次操作 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp">
+
+        <TextView
+            android:id="@+id/label_fist"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="4dp"
+            android:text="@string/label_fist"
+            android:textColor="#1C1C1E"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="15sp" />
+
+        <ImageView
+            android:id="@+id/help_fist"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="8dp"
+            android:layout_toEndOf="@id/label_fist"
+            android:contentDescription="@string/help_desc"
+            android:padding="2dp"
+            android:src="@drawable/ic_help_question"
+            app:tint="#FFB37A" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switch_fist"
+            style="@style/AppSwitch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true" />
+    </RelativeLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="14dp"
+        android:background="#E5E5EA" />
+
+    <!-- 握拳操作分段（灰底次级区，未开启时隐藏） -->
+    <LinearLayout
+        android:id="@+id/container_fist_gesture"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_sub_group"
+        android:orientation="vertical">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="4dp"
+                android:text="@string/label_fist_action"
+                android:textColor="#6B6B73"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="@drawable/bg_stepper"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:padding="2dp">
+
+                <TextView
+                    android:id="@+id/seg_fist_up"
+                    android:layout_width="42dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_segment_selected"
+                    android:gravity="center"
+                    android:text="@string/segment_up"
+                    android:textColor="@color/segment_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/seg_fist_down"
+                    android:layout_width="42dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_segment_selected"
+                    android:gravity="center"
+                    android:text="@string/segment_down"
+                    android:textColor="@color/segment_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/seg_fist_click"
+                    android:layout_width="42dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_segment_selected"
+                    android:gravity="center"
+                    android:text="@string/action_click"
+                    android:textColor="@color/segment_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/seg_fist_longpress"
+                    android:layout_width="42dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_segment_selected"
+                    android:gravity="center"
+                    android:text="@string/action_longpress"
+                    android:textColor="@color/segment_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </RelativeLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="14dp"
+        android:background="#E5E5EA" />
+
+    <!-- 张掌手势：五指伸展保持片刻触发一次操作 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp">
+
+        <TextView
+            android:id="@+id/label_palm"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="4dp"
+            android:text="@string/label_palm"
+            android:textColor="#1C1C1E"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textSize="15sp" />
+
+        <ImageView
+            android:id="@+id/help_palm"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="8dp"
+            android:layout_toEndOf="@id/label_palm"
+            android:contentDescription="@string/help_desc"
+            android:padding="2dp"
+            android:src="@drawable/ic_help_question"
+            app:tint="#FFB37A" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/switch_palm"
+            style="@style/AppSwitch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true" />
+    </RelativeLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="14dp"
+        android:background="#E5E5EA" />
+
+    <!-- 张掌操作分段（灰底次级区，未开启时隐藏） -->
+    <LinearLayout
+        android:id="@+id/container_palm_gesture"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_sub_group"
+        android:orientation="vertical">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="4dp"
+                android:text="@string/label_palm_action"
+                android:textColor="#6B6B73"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:background="@drawable/bg_stepper"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:padding="2dp">
+
+                <TextView
+                    android:id="@+id/seg_palm_up"
+                    android:layout_width="42dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_segment_selected"
+                    android:gravity="center"
+                    android:text="@string/segment_up"
+                    android:textColor="@color/segment_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/seg_palm_down"
+                    android:layout_width="42dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_segment_selected"
+                    android:gravity="center"
+                    android:text="@string/segment_down"
+                    android:textColor="@color/segment_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/seg_palm_click"
+                    android:layout_width="42dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_segment_selected"
+                    android:gravity="center"
+                    android:text="@string/action_click"
+                    android:textColor="@color/segment_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/seg_palm_longpress"
+                    android:layout_width="42dp"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_segment_selected"
+                    android:gravity="center"
+                    android:text="@string/action_longpress"
+                    android:textColor="@color/segment_text"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </RelativeLayout>
+    </LinearLayout>
+</LinearLayout>

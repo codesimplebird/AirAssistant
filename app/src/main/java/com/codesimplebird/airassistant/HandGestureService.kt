@@ -144,6 +144,25 @@ class HandGestureService : Service(), androidx.lifecycle.LifecycleOwner {
                 showBackgroundToast(text, effective)
             }
         }
+        override fun onStaticGestureDetected(
+            gesture: HandLandmarkerHelper.StaticGesture,
+            effective: Boolean,
+            reason: String
+        ) {
+            Log.d(TAG, "static ${gesture.name}: effective=$effective reason=$reason")
+            if (GestureSettings.showHint && GestureSettings.hintInBackground) {
+                val action = if (gesture == HandLandmarkerHelper.StaticGesture.FIST) {
+                    GestureSettings.fistAction
+                } else {
+                    GestureSettings.palmAction
+                }
+                val text = GestureFeedbackText.buildStatic(
+                    LocaleHelper.wrap(this@HandGestureService),
+                    gesture, action, effective, reason
+                )
+                showBackgroundToast(text, effective)
+            }
+        }
     }
 
     /** Reuse one Toast and cancel the previous one so rapid background events do not queue. */

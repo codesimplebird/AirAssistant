@@ -450,6 +450,10 @@ class MainActivity : AppCompatActivity() {
                 String.format(Locale.US, "%.4f", GestureSettings.waveMinSpeed)
             view.findViewById<TextView>(R.id.pinch_threshold_value).text =
                 String.format(Locale.US, "%.2f", GestureSettings.pinchThreshold)
+            view.findViewById<TextView>(R.id.fist_bend_value).text =
+                String.format(Locale.US, "%.2f", GestureSettings.fistBendRatio)
+            view.findViewById<TextView>(R.id.palm_extend_value).text =
+                String.format(Locale.US, "%.2f", GestureSettings.palmExtendRatio)
         }
 
         fun refresh() {
@@ -656,6 +660,40 @@ class MainActivity : AppCompatActivity() {
             }
         )
         bindStepper(
+            R.id.fist_bend_minus,
+            R.id.fist_bend_plus,
+            R.id.fist_bend_value,
+            {
+                GestureSettings.updateFistBendRatio(
+                    GestureSettings.fistBendRatio - GestureSettings.FIST_BEND_RATIO_STEP
+                )
+                refresh()
+            },
+            {
+                GestureSettings.updateFistBendRatio(
+                    GestureSettings.fistBendRatio + GestureSettings.FIST_BEND_RATIO_STEP
+                )
+                refresh()
+            }
+        )
+        bindStepper(
+            R.id.palm_extend_minus,
+            R.id.palm_extend_plus,
+            R.id.palm_extend_value,
+            {
+                GestureSettings.updatePalmExtendRatio(
+                    GestureSettings.palmExtendRatio - GestureSettings.PALM_EXTEND_RATIO_STEP
+                )
+                refresh()
+            },
+            {
+                GestureSettings.updatePalmExtendRatio(
+                    GestureSettings.palmExtendRatio + GestureSettings.PALM_EXTEND_RATIO_STEP
+                )
+                refresh()
+            }
+        )
+        bindStepper(
             R.id.swipe_interval_minus,
             R.id.swipe_interval_plus,
             R.id.swipe_interval_value,
@@ -687,6 +725,8 @@ class MainActivity : AppCompatActivity() {
         bindHelp(R.id.help_right_wave, R.string.label_right_wave, R.string.help_right_wave)
         bindHelp(R.id.help_left_wave, R.string.label_left_wave, R.string.help_left_wave)
         bindHelp(R.id.help_pinch, R.string.label_pinch, R.string.help_pinch)
+        bindHelp(R.id.help_fist, R.string.label_fist, R.string.help_fist)
+        bindHelp(R.id.help_palm, R.string.label_palm, R.string.help_palm)
         bindHelp(
             R.id.help_wave_distance,
             R.string.label_wave_displacement,
@@ -697,6 +737,16 @@ class MainActivity : AppCompatActivity() {
             R.id.help_pinch_threshold,
             R.string.label_pinch_threshold,
             R.string.help_pinch_threshold
+        )
+        bindHelp(
+            R.id.help_fist_sensitivity,
+            R.string.label_fist_sensitivity,
+            R.string.help_fist_sensitivity
+        )
+        bindHelp(
+            R.id.help_palm_sensitivity,
+            R.string.label_palm_sensitivity,
+            R.string.help_palm_sensitivity
         )
         bindHelp(
             R.id.help_performance_mode,
@@ -1024,6 +1074,14 @@ class MainActivity : AppCompatActivity() {
                 GestureSettings.leftWaveEnabled
             )
             animateVisibility(
+                view.findViewById(R.id.container_fist_gesture),
+                GestureSettings.fistEnabled
+            )
+            animateVisibility(
+                view.findViewById(R.id.container_palm_gesture),
+                GestureSettings.palmEnabled
+            )
+            animateVisibility(
                 view.findViewById(R.id.container_pinch_gesture),
                 GestureSettings.pinchEnabled
             )
@@ -1044,6 +1102,20 @@ class MainActivity : AppCompatActivity() {
         view.findViewById<SwitchCompat>(R.id.switch_pinch)
             .setOnCheckedChangeListener { _, checked ->
                 GestureSettings.updatePinchEnabled(checked)
+                refreshGestureSections()
+            }
+        view.findViewById<SwitchCompat>(R.id.switch_fist).isChecked =
+            GestureSettings.fistEnabled
+        view.findViewById<SwitchCompat>(R.id.switch_fist)
+            .setOnCheckedChangeListener { _, checked ->
+                GestureSettings.updateFistEnabled(checked)
+                refreshGestureSections()
+            }
+        view.findViewById<SwitchCompat>(R.id.switch_palm).isChecked =
+            GestureSettings.palmEnabled
+        view.findViewById<SwitchCompat>(R.id.switch_palm)
+            .setOnCheckedChangeListener { _, checked ->
+                GestureSettings.updatePalmEnabled(checked)
                 refreshGestureSections()
             }
         refreshGestureSections()
@@ -1074,6 +1146,37 @@ class MainActivity : AppCompatActivity() {
             { GestureSettings.pinchAction },
             { GestureSettings.updatePinchAction(it) },
             { refreshActionVisibility() }
+        )
+        // 捏合第 5 段：拖动（捏合按住并移动）
+        val segPinchDrag = view.findViewById<TextView>(R.id.seg_pinch_drag)
+        fun refreshPinchDrag() {
+            segPinchDrag.isSelected =
+                GestureSettings.pinchAction == GestureSettings.ACTION_DRAG
+        }
+        refreshPinchDrag()
+        segPinchDrag.setOnClickListener {
+            GestureSettings.updatePinchAction(GestureSettings.ACTION_DRAG)
+            refreshPinchDrag()
+            refreshActionVisibility()
+            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+        }
+        bindDirectionSegment(
+            view.findViewById(R.id.seg_fist_up),
+            view.findViewById(R.id.seg_fist_down),
+            view.findViewById(R.id.seg_fist_click),
+            view.findViewById(R.id.seg_fist_longpress),
+            { GestureSettings.fistAction },
+            { GestureSettings.updateFistAction(it) },
+            {}
+        )
+        bindDirectionSegment(
+            view.findViewById(R.id.seg_palm_up),
+            view.findViewById(R.id.seg_palm_down),
+            view.findViewById(R.id.seg_palm_click),
+            view.findViewById(R.id.seg_palm_longpress),
+            { GestureSettings.palmAction },
+            { GestureSettings.updatePalmAction(it) },
+            {}
         )
         refreshActionVisibility()
 

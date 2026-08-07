@@ -31,6 +31,12 @@ object GestureSettings {
     private const val KEY_LEFT_WAVE_ACTION = "left_wave_action"
     private const val KEY_PINCH_ENABLED = "pinch_enabled"
     private const val KEY_PINCH_ACTION = "pinch_action"
+    private const val KEY_FIST_ENABLED = "fist_enabled"
+    private const val KEY_FIST_ACTION = "fist_action"
+    private const val KEY_PALM_ENABLED = "palm_enabled"
+    private const val KEY_PALM_ACTION = "palm_action"
+    private const val KEY_FIST_BEND_RATIO = "fist_bend_ratio"
+    private const val KEY_PALM_EXTEND_RATIO = "palm_extend_ratio"
     private const val KEY_PERFORMANCE_MODE = "performance_mode"
     private const val KEY_WAVE_MIN_DISTANCE = "wave_min_distance"
     private const val KEY_WAVE_MIN_SPEED = "wave_min_speed"
@@ -95,15 +101,32 @@ object GestureSettings {
     const val DEFAULT_RIGHT_WAVE_ENABLED = true
     const val DEFAULT_LEFT_WAVE_ENABLED = true
     const val DEFAULT_PINCH_ENABLED = false
-    /** 挥手操作：0=上滑 1=下滑 2=点击 3=长按 */
+    /** 操作：0=上滑 1=下滑 2=点击 3=长按 4=拖动（仅捏合） */
     const val ACTION_SWIPE_UP = 0
     const val ACTION_SWIPE_DOWN = 1
     const val ACTION_CLICK = 2
     const val ACTION_LONG_PRESS = 3
+    const val ACTION_DRAG = 4
     const val DEFAULT_RIGHT_WAVE_ACTION = ACTION_SWIPE_UP
     const val DEFAULT_LEFT_WAVE_ACTION = ACTION_SWIPE_DOWN
     /** 捏合操作默认值：点击 */
     const val DEFAULT_PINCH_ACTION = ACTION_CLICK
+    /** 握拳手势（2.0）：默认关闭，由用户按需开启 */
+    const val DEFAULT_FIST_ENABLED = false
+    const val DEFAULT_FIST_ACTION = ACTION_CLICK
+    /** 张掌手势（2.0）：默认关闭，由用户按需开启 */
+    const val DEFAULT_PALM_ENABLED = false
+    const val DEFAULT_PALM_ACTION = ACTION_SWIPE_DOWN
+    /** 握拳判定阈值：指尖-掌心距/掌宽 低于该值视为握拳（越大越容易触发） */
+    const val DEFAULT_FIST_BEND_RATIO = 0.55f
+    const val MIN_FIST_BEND_RATIO = 0.35f
+    const val MAX_FIST_BEND_RATIO = 0.75f
+    const val FIST_BEND_RATIO_STEP = 0.05f
+    /** 张掌判定阈值：指尖-掌心距/掌宽 高于该值视为张掌（越小越容易触发） */
+    const val DEFAULT_PALM_EXTEND_RATIO = 0.85f
+    const val MIN_PALM_EXTEND_RATIO = 0.65f
+    const val MAX_PALM_EXTEND_RATIO = 0.95f
+    const val PALM_EXTEND_RATIO_STEP = 0.05f
     /** 挥手幅度（归一化位移，越大越迟钝） */
     const val DEFAULT_WAVE_MIN_DISTANCE = 0.20f
     const val MIN_WAVE_MIN_DISTANCE = 0.10f
@@ -195,9 +218,33 @@ object GestureSettings {
     @Volatile
     var pinchEnabled: Boolean = DEFAULT_PINCH_ENABLED
 
-    /** 捏合操作（0=上滑 1=下滑 2=点击 3=长按） */
+    /** 捏合操作（0=上滑 1=下滑 2=点击 3=长按 4=拖动） */
     @Volatile
     var pinchAction: Int = DEFAULT_PINCH_ACTION
+
+    /** 握拳手势开关 */
+    @Volatile
+    var fistEnabled: Boolean = DEFAULT_FIST_ENABLED
+
+    /** 握拳操作（0=上滑 1=下滑 2=点击 3=长按） */
+    @Volatile
+    var fistAction: Int = DEFAULT_FIST_ACTION
+
+    /** 张掌手势开关 */
+    @Volatile
+    var palmEnabled: Boolean = DEFAULT_PALM_ENABLED
+
+    /** 张掌操作（0=上滑 1=下滑 2=点击 3=长按） */
+    @Volatile
+    var palmAction: Int = DEFAULT_PALM_ACTION
+
+    /** 握拳判定阈值（归一化弯曲度） */
+    @Volatile
+    var fistBendRatio: Float = DEFAULT_FIST_BEND_RATIO
+
+    /** 张掌判定阈值（归一化伸展度） */
+    @Volatile
+    var palmExtendRatio: Float = DEFAULT_PALM_EXTEND_RATIO
 
     /** 挥手幅度阈值（归一化位移） */
     @Volatile
@@ -262,7 +309,17 @@ object GestureSettings {
         rightWaveEnabled = prefs.getBoolean(KEY_RIGHT_WAVE_ENABLED, DEFAULT_RIGHT_WAVE_ENABLED)
         leftWaveEnabled = prefs.getBoolean(KEY_LEFT_WAVE_ENABLED, DEFAULT_LEFT_WAVE_ENABLED)
         pinchEnabled = prefs.getBoolean(KEY_PINCH_ENABLED, DEFAULT_PINCH_ENABLED)
-        pinchAction = prefs.getInt(KEY_PINCH_ACTION, DEFAULT_PINCH_ACTION)
+        pinchAction = prefs.getInt(KEY_PINCH_ACTION, DEFAULT_PINCH_ACTION).coerceIn(0, ACTION_DRAG)
+        fistEnabled = prefs.getBoolean(KEY_FIST_ENABLED, DEFAULT_FIST_ENABLED)
+        fistAction = prefs.getInt(KEY_FIST_ACTION, DEFAULT_FIST_ACTION).coerceIn(0, ACTION_LONG_PRESS)
+        palmEnabled = prefs.getBoolean(KEY_PALM_ENABLED, DEFAULT_PALM_ENABLED)
+        palmAction = prefs.getInt(KEY_PALM_ACTION, DEFAULT_PALM_ACTION).coerceIn(0, ACTION_LONG_PRESS)
+        fistBendRatio = prefs.getFloat(
+            KEY_FIST_BEND_RATIO, DEFAULT_FIST_BEND_RATIO
+        ).coerceIn(MIN_FIST_BEND_RATIO, MAX_FIST_BEND_RATIO)
+        palmExtendRatio = prefs.getFloat(
+            KEY_PALM_EXTEND_RATIO, DEFAULT_PALM_EXTEND_RATIO
+        ).coerceIn(MIN_PALM_EXTEND_RATIO, MAX_PALM_EXTEND_RATIO)
         waveMinDistance = prefs.getFloat(
             KEY_WAVE_MIN_DISTANCE, DEFAULT_WAVE_MIN_DISTANCE
         ).coerceIn(MIN_WAVE_MIN_DISTANCE, MAX_WAVE_MIN_DISTANCE)
@@ -434,7 +491,37 @@ object GestureSettings {
     }
 
     fun updatePinchAction(action: Int) {
-        pinchAction = action.coerceIn(0, 3)
+        pinchAction = action.coerceIn(0, ACTION_DRAG)
+        save()
+    }
+
+    fun updateFistEnabled(enabled: Boolean) {
+        fistEnabled = enabled
+        save()
+    }
+
+    fun updateFistAction(action: Int) {
+        fistAction = action.coerceIn(0, ACTION_LONG_PRESS)
+        save()
+    }
+
+    fun updatePalmEnabled(enabled: Boolean) {
+        palmEnabled = enabled
+        save()
+    }
+
+    fun updatePalmAction(action: Int) {
+        palmAction = action.coerceIn(0, ACTION_LONG_PRESS)
+        save()
+    }
+
+    fun updateFistBendRatio(value: Float) {
+        fistBendRatio = value.coerceIn(MIN_FIST_BEND_RATIO, MAX_FIST_BEND_RATIO)
+        save()
+    }
+
+    fun updatePalmExtendRatio(value: Float) {
+        palmExtendRatio = value.coerceIn(MIN_PALM_EXTEND_RATIO, MAX_PALM_EXTEND_RATIO)
         save()
     }
 
@@ -513,6 +600,12 @@ object GestureSettings {
             ?.putBoolean(KEY_LEFT_WAVE_ENABLED, leftWaveEnabled)
             ?.putBoolean(KEY_PINCH_ENABLED, pinchEnabled)
             ?.putInt(KEY_PINCH_ACTION, pinchAction)
+            ?.putBoolean(KEY_FIST_ENABLED, fistEnabled)
+            ?.putInt(KEY_FIST_ACTION, fistAction)
+            ?.putBoolean(KEY_PALM_ENABLED, palmEnabled)
+            ?.putInt(KEY_PALM_ACTION, palmAction)
+            ?.putFloat(KEY_FIST_BEND_RATIO, fistBendRatio)
+            ?.putFloat(KEY_PALM_EXTEND_RATIO, palmExtendRatio)
             ?.putFloat(KEY_WAVE_MIN_DISTANCE, waveMinDistance)
             ?.putFloat(KEY_WAVE_MIN_SPEED, waveMinSpeed)
             ?.putFloat(KEY_PINCH_THRESHOLD, pinchThreshold)

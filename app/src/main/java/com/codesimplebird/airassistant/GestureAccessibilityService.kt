@@ -18,6 +18,9 @@ class GestureAccessibilityService : AccessibilityService() {
 
         private const val TAG = "GestureAccessibilityService"
 
+        /** 拖拽 stroke 每段时长（ms），也是 move 事件的最小派发间隔 */
+        const val DRAG_SEGMENT_MS = 100L
+
         /**
          * 必须 @Volatile：onServiceConnected/onDestroy 在系统 binder 线程回调，
          * 而 isConnected() 与手势派发在 visionExecutor 线程读取，
@@ -71,6 +74,40 @@ class GestureAccessibilityService : AccessibilityService() {
             svc.dispatchLongPress()
         }
 
+        /** 拖动开始：在指定像素坐标按下 */
+        fun dragStart(x: Float, y: Float) {
+            val svc = instance
+            if (svc == null) {
+                Log.w(TAG, "dragStart FAILED: AccessibilityService not enabled!")
+                return
+            }
+            svc.dispatchDragStart(x, y)
+        }
+
+        /** 拖动中：移动到新的像素坐标（自动续接当前 stroke） */
+        fun dragMove(x: Float, y: Float) {
+            val svc = instance
+            if (svc == null) {
+                Log.w(TAG, "dragMove FAILED: AccessibilityService not enabled!")
+                return
+            }
+            svc.dispatchDragMove(x, y)
+        }
+
+        /** 拖动结束：在指定像素坐标抬起 */
+        fun dragEnd(x: Float, y: Float) {
+            val svc = instance
+            if (svc == null) {
+                Log.w(TAG, "dragEnd FAILED: AccessibilityService not enabled!")
+                return
+            }
+            svc.dispatchDragEnd(x, y)
+        }
+
+        /** 拖动状态：正在拖动中的 stroke 是否有效 */
+        fun isDragging(): Boolean =
+            instance?.dragStroke != null
+
     }
 
     /** 由推理线程调用；内部切主线程执行实际手势 */
@@ -94,6 +131,58 @@ class GestureAccessibilityService : AccessibilityService() {
         }
     }
 
+    // ─── 拖动（捏合+移动=拖动） ─────────────────────────
+
+    /** 当前进行中的拖动 stroke；@Volatile 供 isDragging() 从推理线程读取 */
+    @Volatile
+    private var dragStroke: GestureDescription.StrokeDescription? = null
+
+    private var dragElapsedMs: Long = 0L
+
+    private fun dispatchDragStart(x: Float, y: Float) {
+        mainHandler.post { performDragStart(x, y) }
+    }
+
+    private fun dispatchDragMove(x: Float, y: Float) {
+        mainHandler.post { performDragMove(x, y) }
+    }
+
+    private fun dispatchDragEnd(x: Float, y: Float) {
+        mainHandler.post { performDragEnd(x, y) }
+    }
+
+    private fun performDragStart(x: Float, y: Float) {
+        val path = Path()
+        path.moveTo(x, y)
+        val stroke = GestureDescription.StrokeDescription(
+            path, 0L, DRAG_SEGMENT_MS, true
+        )
+        dragStroke = stroke
+        dragElapsedMs = DRAG_SEGMENT_MS
+        dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
+    }
+
+    private fun performDragMove(x: Float, y: Float) {
+        val current = dragStroke ?: return
+        val path = Path()
+        path.moveTo(x, y)
+        val next = current.continueStroke(path, dragElapsedMs, DRAG_SEGMENT_MS, true)
+        dragStroke = next
+        dragElapsedMs += DRAG_SEGMENT_MS
+        dispatchGesture(GestureDescription.Builder().addStroke(next).build(), null, null)
+    }
+
+    private fun performDragEnd(x: Float, y: Float) {
+        val current = dragStroke ?: return
+        val path = Path()
+        path.moveTo(x, y)
+        val final = current.continueStroke(path, dragElapsedMs, DRAG_SEGMENT_MS, false)
+        dragStroke = null
+        dragElapsedMs = 0L
+        dispatchGesture(GestureDescription.Builder().addStroke(final).build(), null, null)
+    }
+
+    /** 拖拽 move 事件注入节流：连续帧派发间隔（ms） */
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
