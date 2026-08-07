@@ -975,18 +975,30 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // ── 设置分区 Tab 切换（带淡入淡出 + 位移动效） ──
+        // ── 设置分区 Tab 切换（立即切换 + 新内容浮入淡入） ──
         fun switchSettingsTab(tab: Int) {
             settingsTab = tab
             tabGesture.isSelected = tab == 0
             tabAdvanced.isSelected = tab == 1
             tabGeneral.isSelected = tab == 2
-            animateVisibility(tabGestureHeader, tab == 0)
-            animateVisibility(tabGestureLl, tab == 0)
-            animateVisibility(tabAdvancedLl, tab == 1)
-            animateVisibility(tabGeneralLl, tab == 2)
+            // 先完成可见性切换（布局立即重排），避免"旧内容先淡出再出现"的断层感
+            tabGestureHeader.visibility = if (tab == 0) View.VISIBLE else View.GONE
+            tabGestureLl.visibility = if (tab == 0) View.VISIBLE else View.GONE
+            tabAdvancedLl.visibility = if (tab == 1) View.VISIBLE else View.GONE
+            tabGeneralLl.visibility = if (tab == 2) View.VISIBLE else View.GONE
             // 切换分区后回到面板顶部，避免停留在上一个分区的滚动位置
             view.scrollTo(0, 0)
+            // 新内容从下方浮入 + 淡入（柔和收尾）
+            val active = when (tab) {
+                0 -> tabGestureLl
+                1 -> tabAdvancedLl
+                else -> tabGeneralLl
+            }
+            active.animate().cancel()
+            active.alpha = 0f
+            active.translationY = 26f
+            active.animate().alpha(1f).translationY(0f).setDuration(280L)
+                .setInterpolator(DecelerateInterpolator()).start()
         }
         tabGesture.setOnClickListener {
             switchSettingsTab(0)
