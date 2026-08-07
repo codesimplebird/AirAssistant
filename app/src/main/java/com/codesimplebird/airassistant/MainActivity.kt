@@ -1012,31 +1012,6 @@ class MainActivity : AppCompatActivity() {
         val tabGestureLl = view.findViewById<View>(R.id.tab_gesture_ll)
         val tabAdvancedLl = view.findViewById<View>(R.id.advanced_settings_card)
         val tabGeneralLl = view.findViewById<View>(R.id.tab_general_ll)
-        fun switchSettingsTab(tab: Int) {
-            settingsTab = tab
-            tabGesture.isSelected = tab == 0
-            tabAdvanced.isSelected = tab == 1
-            tabGeneral.isSelected = tab == 2
-            tabGestureHeader.visibility = if (tab == 0) View.VISIBLE else View.GONE
-            tabGestureLl.visibility = if (tab == 0) View.VISIBLE else View.GONE
-            tabAdvancedLl.visibility = if (tab == 1) View.VISIBLE else View.GONE
-            tabGeneralLl.visibility = if (tab == 2) View.VISIBLE else View.GONE
-            // 切换分区后回到面板顶部，避免停留在上一个分区的滚动位置
-            view.scrollTo(0, 0)
-        }
-        tabGesture.setOnClickListener {
-            switchSettingsTab(0)
-            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-        }
-        tabAdvanced.setOnClickListener {
-            switchSettingsTab(1)
-            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-        }
-        tabGeneral.setOnClickListener {
-            switchSettingsTab(2)
-            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-        }
-        switchSettingsTab(settingsTab)
 
         // 行显隐带淡入淡出动效
         fun animateVisibility(v: View, visible: Boolean) {
@@ -1058,6 +1033,33 @@ class MainActivity : AppCompatActivity() {
                     }.start()
             }
         }
+
+        // ── 设置分区 Tab 切换（带淡入淡出 + 位移动效） ──
+        fun switchSettingsTab(tab: Int) {
+            settingsTab = tab
+            tabGesture.isSelected = tab == 0
+            tabAdvanced.isSelected = tab == 1
+            tabGeneral.isSelected = tab == 2
+            animateVisibility(tabGestureHeader, tab == 0)
+            animateVisibility(tabGestureLl, tab == 0)
+            animateVisibility(tabAdvancedLl, tab == 1)
+            animateVisibility(tabGeneralLl, tab == 2)
+            // 切换分区后回到面板顶部，避免停留在上一个分区的滚动位置
+            view.scrollTo(0, 0)
+        }
+        tabGesture.setOnClickListener {
+            switchSettingsTab(0)
+            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+        }
+        tabAdvanced.setOnClickListener {
+            switchSettingsTab(1)
+            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+        }
+        tabGeneral.setOnClickListener {
+            switchSettingsTab(2)
+            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+        }
+        switchSettingsTab(settingsTab)
 
         // 各方向参数区：内容随该方向选择的操作联动
         fun refreshSectionVisibility(suffix: String, action: Int) {
