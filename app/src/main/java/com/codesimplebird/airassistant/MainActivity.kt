@@ -276,6 +276,7 @@ class MainActivity : AppCompatActivity() {
     private fun failureBackgroundRes(reason: String): Int = when (reason) {
         "cooldown" -> R.drawable.bg_feedback_cooldown
         "disabled" -> R.drawable.bg_feedback_disabled
+        "action_disabled" -> R.drawable.bg_feedback_disabled
         else -> R.drawable.bg_feedback_error
     }
 
@@ -313,6 +314,12 @@ class MainActivity : AppCompatActivity() {
         if (!this::activityMainBinding.isInitialized) return
         val connected = GestureAccessibilityService.instance != null
         val dot = activityMainBinding.accessibilityDot
+        val dotHit = activityMainBinding.accessibilityDotHit
+        val dotDesc = getString(
+            if (connected) R.string.accessibility_status_on else R.string.accessibility_status_off
+        )
+        dot.contentDescription = dotDesc
+        dotHit.contentDescription = dotDesc
         if (lastAccessibilityConnected != connected) {
             lastAccessibilityConnected = connected
             dot.animate().scaleX(0.6f).scaleY(0.6f).setDuration(120L).withEndAction {
@@ -332,7 +339,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
         // 未开启时：点击状态点直达无障碍设置（一键启用）
-        dot.setOnClickListener {
+        dotHit.setOnClickListener {
             if (!connected) {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }

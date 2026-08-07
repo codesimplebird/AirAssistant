@@ -105,17 +105,27 @@
             android:paddingEnd="12dp"
             android:paddingBottom="5dp">
 
-            <!-- 无障碍服务状态点（绿=已开启 / 红=未开启） -->
-            <View
-                android:id="@+id/accessibility_dot"
-                android:layout_width="9dp"
-                android:layout_height="9dp"
-                android:background="@drawable/bg_dot_ok" />
+            <!-- 无障碍服务状态点（绿=已开启 / 红=未开启）；外层扩大点击区方便一键启用 -->
+            <FrameLayout
+                android:id="@+id/accessibility_dot_hit"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center">
+
+                <View
+                    android:id="@+id/accessibility_dot"
+                    android:layout_width="9dp"
+                    android:layout_height="9dp"
+                    android:background="@drawable/bg_dot_ok" />
+            </FrameLayout>
 
             <View
                 android:layout_width="1dp"
                 android:layout_height="12dp"
-                android:layout_marginStart="9dp"
+                android:layout_marginStart="8dp"
                 android:layout_marginEnd="7dp"
                 android:background="@color/divider" />
 

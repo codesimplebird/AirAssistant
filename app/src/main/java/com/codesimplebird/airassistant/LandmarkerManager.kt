@@ -104,6 +104,17 @@ object LandmarkerManager {
                                 Log.e(TAG, "onPinchDetected callback failed", t)
                             }
                         }
+                        override fun onStaticGestureDetected(
+                            gesture: HandLandmarkerHelper.StaticGesture,
+                            effective: Boolean,
+                            reason: String
+                        ) {
+                            try {
+                                activeListener?.onStaticGestureDetected(gesture, effective, reason)
+                            } catch (t: Throwable) {
+                                Log.e(TAG, "onStaticGestureDetected callback failed", t)
+                            }
+                        }
                     }
                 ).also {
                     helper = it

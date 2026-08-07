@@ -96,6 +96,7 @@
     <string name="feedback_applied">已生效</string>
     <string name="feedback_not_applied_cooldown">未生效：间隔未到</string>
     <string name="feedback_not_applied_disabled">未生效：手势识别已关闭</string>
+    <string name="feedback_not_applied_action_off">未生效：滑动操作已关闭</string>
     <string name="feedback_not_applied_accessibility">未生效：无障碍服务未开启</string>
 
     <string name="accessibility_status_on">● 无障碍：已开启</string>

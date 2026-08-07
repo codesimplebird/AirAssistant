@@ -1688,7 +1688,7 @@
 
             <include layout="@layout/gesture_static" />
 
-            
+
             <!-- 捏合手势下的操作+参数（灰底次级区，未开启时隐藏） -->
             <LinearLayout
                 android:id="@+id/container_pinch_gesture"

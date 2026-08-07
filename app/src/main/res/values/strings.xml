@@ -99,6 +99,7 @@
     <string name="feedback_applied">Applied</string>
     <string name="feedback_not_applied_cooldown">Not applied: cooldown</string>
     <string name="feedback_not_applied_disabled">Not applied: gesture recognition off</string>
+    <string name="feedback_not_applied_action_off">Not applied: swipe control off</string>
     <string name="feedback_not_applied_accessibility">Not applied: accessibility service off</string>
 
     <string name="accessibility_status_on">● Accessibility: On</string>

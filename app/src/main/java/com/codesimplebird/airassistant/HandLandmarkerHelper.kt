@@ -409,6 +409,10 @@ class HandLandmarkerHelper(
                 )
             } else {
                 pinchDetector.reset()
+                // 捏合被禁用/被静态手势抢占时，先收尾可能进行中的拖拽，避免 stroke 悬挂
+                if (dragActive) {
+                    endDrag(dragLastX, dragLastY)
+                }
                 PinchDetector.Result(PinchDetector.State.NONE, Float.POSITIVE_INFINITY)
             }
             if (pinch.state != PinchDetector.State.NONE) {
@@ -456,6 +460,7 @@ class HandLandmarkerHelper(
                             WaveDetector.State.DETECTED -> {
                                 when {
                                     !GestureSettings.gestureEnabled -> reason = "disabled"
+                                    !GestureSettings.actionEnabled -> reason = "action_disabled"
                                     !GestureAccessibilityService.isConnected() -> reason = "accessibility_off"
                                     else -> {
                                         effective = true
@@ -551,6 +556,7 @@ class HandLandmarkerHelper(
                 !GestureSettings.gestureEnabled || !GestureSettings.pinchEnabled -> {
                     reason = "disabled"
                 }
+                !GestureSettings.actionEnabled -> reason = "action_disabled"
                 !GestureAccessibilityService.isConnected() -> reason = "accessibility_off"
                 else -> {
                     effective = true
@@ -590,10 +596,17 @@ class HandLandmarkerHelper(
      * 捏合释放 → 抬起（stroke 结束）。
      */
     private fun handlePinchDrag(state: PinchDetector.State, palmCenter: NormalizedLandmark) {
-        if (!GestureSettings.gestureEnabled || !GestureSettings.pinchEnabled) return
-        if (!GestureAccessibilityService.isConnected()) return
         val dragX = (palmCenter.x() * screenSize().width).coerceIn(0f, screenSize().width - 1f)
         val dragY = (palmCenter.y() * screenSize().height).coerceIn(0f, screenSize().height - 1f)
+        // 开关关闭或服务断开时：先收尾进行中的拖拽，再忽略新输入
+        if (!GestureSettings.gestureEnabled || !GestureSettings.pinchEnabled) {
+            endDrag(dragLastX, dragLastY)
+            return
+        }
+        if (!GestureAccessibilityService.isConnected()) {
+            endDrag(dragLastX, dragLastY)
+            return
+        }
         when (state) {
             PinchDetector.State.PINCHING -> {
                 val now = SystemClock.uptimeMillis()
@@ -613,18 +626,20 @@ class HandLandmarkerHelper(
             }
             PinchDetector.State.RELEASED,
             PinchDetector.State.DEBOUNCED,
-            PinchDetector.State.NONE -> {
-                if (dragActive) {
-                    dragActive = false
-                    Log.d(TAG, "DRAG -> end ($dragX,$dragY)")
-                    GestureAccessibilityService.dragEnd(dragX, dragY)
-                    if (GestureSettings.vibrationEnabled) {
-                        vibrate(context, doublePulse = false)
-                    }
-                    handLandmarkerHelperListener?.onPinchDetected(true, "")
-                }
-            }
+            PinchDetector.State.NONE -> endDrag(dragX, dragY)
         }
+    }
+
+    /** 结束拖拽：关闭 stroke、复位状态、震动与生效反馈（幂等） */
+    private fun endDrag(x: Float, y: Float) {
+        if (!dragActive) return
+        dragActive = false
+        Log.d(TAG, "DRAG -> end ($x,$y)")
+        GestureAccessibilityService.dragEnd(x, y)
+        if (GestureSettings.vibrationEnabled) {
+            vibrate(context, doublePulse = false)
+        }
+        handLandmarkerHelperListener?.onPinchDetected(true, "")
     }
 
     /**
@@ -651,7 +666,10 @@ class HandLandmarkerHelper(
         }
         when (fistState) {
             StaticGestureDetector.State.TRIGGERED -> handleStaticGesture(
-                StaticGesture.FIST, GestureSettings.fistAction, effective = true, reason = ""
+                StaticGesture.FIST, GestureSettings.fistAction,
+                effective = GestureSettings.gestureEnabled && GestureSettings.actionEnabled &&
+                    GestureAccessibilityService.isConnected(),
+                reason = staticNotAppliedReason()
             )
             StaticGestureDetector.State.DEBOUNCED -> handleStaticGesture(
                 StaticGesture.FIST, GestureSettings.fistAction, effective = false, reason = "cooldown"
@@ -660,7 +678,10 @@ class HandLandmarkerHelper(
         }
         when (palmState) {
             StaticGestureDetector.State.TRIGGERED -> handleStaticGesture(
-                StaticGesture.PALM, GestureSettings.palmAction, effective = true, reason = ""
+                StaticGesture.PALM, GestureSettings.palmAction,
+                effective = GestureSettings.gestureEnabled && GestureSettings.actionEnabled &&
+                    GestureAccessibilityService.isConnected(),
+                reason = staticNotAppliedReason()
             )
             StaticGestureDetector.State.DEBOUNCED -> handleStaticGesture(
                 StaticGesture.PALM, GestureSettings.palmAction, effective = false, reason = "cooldown"
@@ -668,6 +689,14 @@ class HandLandmarkerHelper(
             else -> {}
         }
         return StaticResult(fistState, palmState)
+    }
+
+    /** 静态手势未生效原因（与挥手/捏合保持一致的判断顺序） */
+    private fun staticNotAppliedReason(): String = when {
+        !GestureSettings.gestureEnabled -> "disabled"
+        !GestureSettings.actionEnabled -> "action_disabled"
+        !GestureAccessibilityService.isConnected() -> "accessibility_off"
+        else -> ""
     }
 
     data class StaticResult(
@@ -783,7 +812,7 @@ class HandLandmarkerHelper(
         fun onError(error: String, errorCode: Int = OTHER_ERROR)
         fun onResults(resultBundle: ResultBundle)
 
-        /** 手势检测结果反馈：方向 / 是否生效 / 未生效原因（cooldown|disabled|accessibility_off） */
+        /** 手势检测结果反馈：方向 / 是否生效 / 未生效原因（cooldown|disabled|action_disabled|accessibility_off） */
         fun onGestureDetected(
             direction: WaveDetector.Direction,
             effective: Boolean,

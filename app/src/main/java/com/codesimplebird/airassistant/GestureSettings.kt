@@ -301,7 +301,13 @@ object GestureSettings {
         appContext = context.applicationContext
         val prefs = appContext!!.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         gestureEnabled = prefs.getBoolean(KEY_GESTURE_ENABLED, DEFAULT_GESTURE_ENABLED)
-        actionEnabled = prefs.getBoolean(KEY_ACTION_ENABLED, DEFAULT_ACTION_ENABLED)
+        // 旧版本迁移：升级前"手势识别总开关"的关闭状态继承给操作执行开关，
+        // 避免升级后重新开启识别时动作被意外放行
+        actionEnabled = if (prefs.contains(KEY_ACTION_ENABLED)) {
+            prefs.getBoolean(KEY_ACTION_ENABLED, DEFAULT_ACTION_ENABLED)
+        } else {
+            gestureEnabled
+        }
         swipeCooldownMs = prefs.getLong(KEY_SWIPE_COOLDOWN_MS, DEFAULT_SWIPE_COOLDOWN_MS)
         showHint = prefs.getBoolean(KEY_SHOW_HINT, DEFAULT_SHOW_HINT)
         hintInBackground = prefs.getBoolean(KEY_HINT_IN_BACKGROUND, DEFAULT_HINT_IN_BACKGROUND)

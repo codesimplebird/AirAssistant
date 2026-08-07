@@ -144,6 +144,10 @@ class GestureAccessibilityService : AccessibilityService() {
 
     private var dragElapsedMs: Long = 0L
 
+    /** 上一段 stroke 的终点坐标：续接段必须以它为起点（continueStroke 连续性要求） */
+    private var dragLastX = 0f
+    private var dragLastY = 0f
+
     private fun dispatchDragStart(x: Float, y: Float) {
         mainHandler.post { performDragStart(x, y) }
     }
@@ -164,23 +168,30 @@ class GestureAccessibilityService : AccessibilityService() {
         )
         dragStroke = stroke
         dragElapsedMs = DRAG_SEGMENT_MS
+        dragLastX = x
+        dragLastY = y
         dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
     }
 
     private fun performDragMove(x: Float, y: Float) {
         val current = dragStroke ?: return
+        // 续接段必须从上一段终点开始，否则系统可能拒绝或产生断点
         val path = Path()
-        path.moveTo(x, y)
+        path.moveTo(dragLastX, dragLastY)
+        path.lineTo(x, y)
         val next = current.continueStroke(path, dragElapsedMs, DRAG_SEGMENT_MS, true)
         dragStroke = next
         dragElapsedMs += DRAG_SEGMENT_MS
+        dragLastX = x
+        dragLastY = y
         dispatchGesture(GestureDescription.Builder().addStroke(next).build(), null, null)
     }
 
     private fun performDragEnd(x: Float, y: Float) {
         val current = dragStroke ?: return
         val path = Path()
-        path.moveTo(x, y)
+        path.moveTo(dragLastX, dragLastY)
+        path.lineTo(x, y)
         val final = current.continueStroke(path, dragElapsedMs, DRAG_SEGMENT_MS, false)
         dragStroke = null
         dragElapsedMs = 0L
