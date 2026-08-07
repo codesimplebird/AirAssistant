@@ -310,24 +310,18 @@ class MainActivity : AppCompatActivity() {
         }, durationMs)
     }
 
-    /** 无障碍服务状态常驻角标（右上角，绿=已开启 / 红=未开启），状态变化时脉冲缩放 */
+    /** 无障碍服务状态点（胶囊条内，绿=已开启 / 红=未开启），状态变化时脉冲缩放 */
     private fun updateAccessibilityStatus() {
         if (!this::activityMainBinding.isInitialized) return
         val connected = GestureAccessibilityService.instance != null
-        val badge = activityMainBinding.accessibilityStatus
-        val newText = getString(
-            if (connected) R.string.accessibility_status_on
-            else R.string.accessibility_status_off
-        )
-        val newColor = ContextCompat.getColor(
-            this, if (connected) R.color.status_ok else R.color.status_bad
-        )
+        val dot = activityMainBinding.accessibilityDot
         if (lastAccessibilityConnected != connected) {
             lastAccessibilityConnected = connected
-            badge.animate().scaleX(0.7f).scaleY(0.7f).setDuration(120L).withEndAction {
-                badge.text = newText
-                badge.setTextColor(newColor)
-                badge.animate().scaleX(1f).scaleY(1f)
+            dot.animate().scaleX(0.6f).scaleY(0.6f).setDuration(120L).withEndAction {
+                dot.setBackgroundResource(
+                    if (connected) R.drawable.bg_dot_ok else R.drawable.bg_dot_bad
+                )
+                dot.animate().scaleX(1f).scaleY(1f)
                     .setDuration(240L).setInterpolator(OvershootInterpolator(2f)).start()
             }.start()
             // 服务断开（之前是开启状态）：提示用户可一键去启用
@@ -335,11 +329,12 @@ class MainActivity : AppCompatActivity() {
                 showAccessibilityOffPrompt()
             }
         } else {
-            badge.text = newText
-            badge.setTextColor(newColor)
+            dot.setBackgroundResource(
+                if (connected) R.drawable.bg_dot_ok else R.drawable.bg_dot_bad
+            )
         }
-        // 未开启时：点击角标直达无障碍设置（一键启用）
-        badge.setOnClickListener {
+        // 未开启时：点击状态点直达无障碍设置（一键启用）
+        dot.setOnClickListener {
             if (!connected) {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }

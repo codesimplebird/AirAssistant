@@ -88,24 +88,7 @@
             android:padding="8dp"
             android:src="@drawable/ic_settings_outline" />
 
-        <!-- 无障碍状态常驻角标（设置按钮左侧，浅灰底，绿=已开启 / 红=未开启） -->
-        <TextView
-            android:id="@+id/accessibility_status"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/toolbar"
-            android:layout_toStartOf="@id/btn_settings"
-            android:layout_marginTop="14dp"
-            android:layout_marginEnd="4dp"
-            android:background="@drawable/bg_pill"
-            android:paddingStart="12dp"
-            android:paddingTop="5dp"
-            android:paddingEnd="12dp"
-            android:paddingBottom="5dp"
-            android:textColor="@color/text_primary"
-            android:textSize="@dimen/badge_text_size" />
-
-        <!-- 主界面快捷开关：手势识别 + 相机画面（透明小开关条，无需展开面板即可开关） -->
+        <!-- 主界面快捷开关胶囊（左上角，白底圆角：无障碍状态点 + 滑动操作 + 相机画面） -->
         <LinearLayout
             android:id="@+id/quick_controls"
             android:layout_width="wrap_content"
@@ -113,19 +96,34 @@
             android:layout_below="@id/toolbar"
             android:layout_marginStart="12dp"
             android:layout_marginTop="6dp"
-            android:alpha="0.85"
+            android:alpha="0.92"
+            android:background="@drawable/bg_quick_pill"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingStart="4dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="4dp"
-            android:paddingBottom="2dp">
+            android:paddingStart="12dp"
+            android:paddingTop="5dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="5dp">
+
+            <!-- 无障碍服务状态点（绿=已开启 / 红=未开启） -->
+            <View
+                android:id="@+id/accessibility_dot"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:background="@drawable/bg_dot_ok" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="12dp"
+                android:layout_marginStart="9dp"
+                android:layout_marginEnd="7dp"
+                android:background="@color/divider" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/quick_gesture_label"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/text_primary"
                 android:textSize="@dimen/quick_label_text_size" />
 
             <androidx.appcompat.widget.SwitchCompat
@@ -133,22 +131,22 @@
                 style="@style/AppSwitch"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="2dp"
                 android:scaleX="0.8"
                 android:scaleY="0.8" />
 
             <View
                 android:layout_width="1dp"
                 android:layout_height="12dp"
-                android:layout_marginStart="6dp"
-                android:layout_marginEnd="6dp"
+                android:layout_marginStart="7dp"
+                android:layout_marginEnd="7dp"
                 android:background="@color/divider" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/quick_camera_label"
-                android:textColor="@color/text_secondary"
+                android:textColor="@color/text_primary"
                 android:textSize="@dimen/quick_label_text_size" />
 
             <androidx.appcompat.widget.SwitchCompat
@@ -156,7 +154,7 @@
                 style="@style/AppSwitch"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_marginStart="2dp"
                 android:scaleX="0.8"
                 android:scaleY="0.8" />
         </LinearLayout>
