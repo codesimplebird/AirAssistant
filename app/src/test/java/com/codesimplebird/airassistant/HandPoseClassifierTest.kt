@@ -64,6 +64,28 @@ class HandPoseClassifierTest {
     }
 
     @Test
+    fun `custom bend ratio tightens or loosens fist detection`() {
+        val h = hand().toMutableList()
+        // 指尖距掌心 0.12 / 掌宽 0.2 = 0.60：默认 0.55 不触发，宽松阈值 0.65 触发
+        listOf(8, 12, 16, 20).forEach { i ->
+            h[i] = landmark(0.5f, 0.38f)
+        }
+        assertFalse(HandPoseClassifier.isFist(h, 0.55f))
+        assertTrue(HandPoseClassifier.isFist(h, 0.65f))
+    }
+
+    @Test
+    fun `custom extend ratio tightens or loosens palm detection`() {
+        val h = hand().toMutableList()
+        // 指尖距掌心 0.17 / 掌宽 0.2 = 0.85：默认 0.85 边界触发，严格阈值 0.90 不触发
+        listOf(8, 12, 16, 20).forEach { i ->
+            h[i] = landmark(0.5f, 0.33f)
+        }
+        assertTrue(HandPoseClassifier.isOpenPalm(h, 0.80f))
+        assertFalse(HandPoseClassifier.isOpenPalm(h, 0.90f))
+    }
+
+    @Test
     fun `incomplete hand returns false`() {
         assertFalse(HandPoseClassifier.isFist(listOf(landmark(0f, 0f))))
         assertFalse(HandPoseClassifier.isOpenPalm(listOf(landmark(0f, 0f))))

@@ -59,6 +59,8 @@ class HandLandmarkerHelper(
     /** 拖拽状态：捏合按住并移动时进入 */
     private var dragActive = false
     private var dragLastMoveTime = 0L
+    private var dragLastX = 0f
+    private var dragLastY = 0f
 
         // For this example this needs to be a var so it can be reset on changes.
     // If the Hand Landmarker will not change, a lazy val would be preferable.
@@ -379,7 +381,15 @@ class HandLandmarkerHelper(
 
             // 静态手势（握拳/张掌）优先检测：姿态激活期间抑制捏合与挥手，
             // 避免"握拳时拇指食指必然贴近"导致捏合误触发 / 握拳被跳过。
-            val static = detectStaticGestures(hand)
+            // 拖拽进行中不检测静态手势，防止张掌误触发中断拖拽。
+            val static = if (dragActive) {
+                StaticResult(
+                    StaticGestureDetector.State.NONE,
+                    StaticGestureDetector.State.NONE
+                )
+            } else {
+                detectStaticGestures(hand)
+            }
             if (static.active) {
                 pinchDetector.reset()
                 waveDetector.reset()
@@ -496,7 +506,10 @@ class HandLandmarkerHelper(
             fistDetector.reset()
             palmDetector.reset()
             if (dragActive) {
+                // 手消失：用最后已知位置结束拖拽，避免 stroke 悬挂
                 dragActive = false
+                Log.d(TAG, "DRAG -> end (hand lost, $dragLastX,$dragLastY)")
+                GestureAccessibilityService.dragEnd(dragLastX, dragLastY)
             }
         }
         handLandmarkerHelperListener?.onResults(
@@ -586,11 +599,15 @@ class HandLandmarkerHelper(
                 val now = SystemClock.uptimeMillis()
                 if (!dragActive) {
                     dragActive = true
+                    dragLastX = dragX
+                    dragLastY = dragY
                     dragLastMoveTime = now
                     Log.d(TAG, "DRAG -> start ($dragX,$dragY)")
                     GestureAccessibilityService.dragStart(dragX, dragY)
                 } else if (now - dragLastMoveTime >= DRAG_MOVE_INTERVAL_MS) {
                     dragLastMoveTime = now
+                    dragLastX = dragX
+                    dragLastY = dragY
                     GestureAccessibilityService.dragMove(dragX, dragY)
                 }
             }
