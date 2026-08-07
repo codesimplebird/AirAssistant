@@ -889,8 +889,6 @@ class MainActivity : AppCompatActivity() {
         var rightParamsExpanded = true
         var leftParamsExpanded = true
         var pinchParamsExpanded = true
-        var fistParamsExpanded = true
-        var palmParamsExpanded = true
 
         fun applyParamsExpanded(containerId: Int, chevronId: Int, expanded: Boolean) {
             val container = view.findViewById<View>(containerId)
@@ -928,14 +926,6 @@ class MainActivity : AppCompatActivity() {
             pinchParamsExpanded = !pinchParamsExpanded
             applyParamsExpanded(R.id.container_pinch_params, R.id.chevron_pinch_params, pinchParamsExpanded)
         }
-        view.findViewById<View>(R.id.row_toggle_fist_params).setOnClickListener {
-            fistParamsExpanded = !fistParamsExpanded
-            applyParamsExpanded(R.id.container_fist_params, R.id.chevron_fist_params, fistParamsExpanded)
-        }
-        view.findViewById<View>(R.id.row_toggle_palm_params).setOnClickListener {
-            palmParamsExpanded = !palmParamsExpanded
-            applyParamsExpanded(R.id.container_palm_params, R.id.chevron_palm_params, palmParamsExpanded)
-        }
         view.findViewById<View>(R.id.row_toggle_gesture_actions).setOnClickListener {
             gestureActionsExpanded = !gestureActionsExpanded
             applyParamsExpanded(
@@ -948,16 +938,6 @@ class MainActivity : AppCompatActivity() {
             R.id.container_gesture_actions,
             R.id.chevron_gesture_actions,
             gestureActionsExpanded
-        )
-        applyParamsExpanded(
-            R.id.container_fist_params,
-            R.id.chevron_fist_params,
-            fistParamsExpanded
-        )
-        applyParamsExpanded(
-            R.id.container_palm_params,
-            R.id.chevron_palm_params,
-            palmParamsExpanded
         )
         applyParamsExpanded(
             R.id.container_advanced_settings,
