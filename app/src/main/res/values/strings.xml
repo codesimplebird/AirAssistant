@@ -18,7 +18,7 @@
     <string name="label_num_hands">Number of Hands</string>
     <string name="label_delegate">Delegate</string>
     <string name="label_gesture_enabled">Gesture</string>
-    <string name="label_swipe_interval">Swipe Interval</string>
+    <string name="label_swipe_interval">Anti-Backswipe Interval</string>
     <string name="label_section_params">Real-Time Parameters</string>
     <string name="label_section_gesture">Gesture Control</string>
     <string name="segment_up">Up</string>
@@ -30,8 +30,8 @@
     <string name="label_wave_displacement">Wave Distance</string>
     <string name="label_wave_speed">Wave Speed</string>
     <string name="label_pinch_threshold">Pinch Threshold</string>
-    <string name="label_fist_sensitivity">Fist Sensitivity</string>
-    <string name="label_palm_sensitivity">Open Palm Sensitivity</string>
+    <string name="label_fist_sensitivity">Fist Bend Threshold</string>
+    <string name="label_palm_sensitivity">Palm Stretch Threshold</string>
     <string name="help_fist_sensitivity">Lower value means the four fingers must be bent more tightly to trigger the fist gesture. Lower values are harder to trigger.</string>
     <string name="help_palm_sensitivity">Higher value means the fingers must be extended more fully to trigger the open palm gesture. Higher values are harder to trigger.</string>
     <string name="help_right_wave">When a rightward wave is detected, the assigned action runs (swipe up/down, click, long press). Wave distance and speed can be tuned in Advanced Settings.</string>
@@ -51,8 +51,8 @@
     <string name="help_delegate">CPU has the best compatibility; GPU is faster but falls back to CPU automatically when unsupported.</string>
     <string name="help_gesture_enabled">Master switch allowing wave and pinch gestures to control the phone.</string>
     <string name="help_camera_preview">When off, a placeholder is shown while background gesture recognition keeps running.</string>
-    <string name="label_show_hint">Show Detection Hint</string>
-    <string name="label_hint_background">Show Hint in Background</string>
+    <string name="label_show_hint">Gesture Effect Hint</string>
+    <string name="label_hint_background">Background Hint</string>
     <string name="label_hint_duration">Hint Duration</string>
     <string name="label_floating_window">Background Preview</string>
     <string name="label_vibration">Vibration Feedback</string>
@@ -73,16 +73,16 @@
     <string name="label_swipe_section">Swipe Settings</string>
     <string name="label_feedback_section">Hint &amp; Feedback</string>
     <string name="label_general_section">General</string>
-    <string name="label_swipe_x">Swipe X Position</string>
-    <string name="label_swipe_start">Swipe Start (Bottom)</string>
-    <string name="label_swipe_end">Swipe End (Top)</string>
-    <string name="label_swipe_speed">Swipe Speed</string>
+    <string name="label_swipe_x">Swipe Horizontal Position</string>
+    <string name="label_swipe_start">Swipe Start Height (Bottom)</string>
+    <string name="label_swipe_end">Swipe End Height (Top)</string>
+    <string name="label_swipe_speed">Swipe Duration</string>
     <string name="label_swap_directions">Swap Swipe Directions</string>
 
-    <string name="label_click_x">Click X</string>
-    <string name="label_click_y">Click Y</string>
-    <string name="label_longpress_x">Long-press X</string>
-    <string name="label_longpress_y">Long-press Y</string>
+    <string name="label_click_x">Click Position X</string>
+    <string name="label_click_y">Click Position Y</string>
+    <string name="label_longpress_x">Long-press Position X</string>
+    <string name="label_longpress_y">Long-press Position Y</string>
     <string name="label_longpress_duration">Long Press Duration</string>
     <string name="label_position_unit">Position Unit</string>
     <string name="label_params">Params</string>
@@ -98,7 +98,7 @@
     <string name="feedback_left_wave">Left wave → Swipe Down</string>
     <string name="feedback_applied">Applied</string>
     <string name="feedback_not_applied_cooldown">Not applied: cooldown</string>
-    <string name="feedback_not_applied_disabled">Not applied: swipe control off</string>
+    <string name="feedback_not_applied_disabled">Not applied: gesture recognition off</string>
     <string name="feedback_not_applied_accessibility">Not applied: accessibility service off</string>
 
     <string name="accessibility_status_on">● Accessibility: On</string>

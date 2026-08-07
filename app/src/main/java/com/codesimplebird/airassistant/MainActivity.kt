@@ -196,8 +196,7 @@ class MainActivity : AppCompatActivity() {
         refreshQuickSwitches()
 
         activityMainBinding.quickGestureSwitch.setOnCheckedChangeListener { _, checked ->
-            GestureSettings.updateGestureEnabled(checked)
-            HandGestureService.onGestureToggle?.invoke()
+            GestureSettings.updateActionEnabled(checked)
         }
 
         activityMainBinding.quickCameraSwitch.setOnCheckedChangeListener { _, checked ->
@@ -210,10 +209,9 @@ class MainActivity : AppCompatActivity() {
     fun refreshQuickSwitches() {
         if (!this::activityMainBinding.isInitialized) return
         activityMainBinding.quickGestureSwitch.setOnCheckedChangeListener(null)
-        activityMainBinding.quickGestureSwitch.isChecked = GestureSettings.gestureEnabled
+        activityMainBinding.quickGestureSwitch.isChecked = GestureSettings.actionEnabled
         activityMainBinding.quickGestureSwitch.setOnCheckedChangeListener { _, checked ->
-            GestureSettings.updateGestureEnabled(checked)
-            HandGestureService.onGestureToggle?.invoke()
+            GestureSettings.updateActionEnabled(checked)
         }
         activityMainBinding.quickCameraSwitch.setOnCheckedChangeListener(null)
         activityMainBinding.quickCameraSwitch.isChecked = GestureSettings.cameraPreviewEnabled

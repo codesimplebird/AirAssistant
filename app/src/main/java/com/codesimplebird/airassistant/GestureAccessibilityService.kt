@@ -32,6 +32,7 @@ class GestureAccessibilityService : AccessibilityService() {
         fun isConnected(): Boolean = instance != null
 
         fun swipeUp() {
+            if (!GestureSettings.actionEnabled) return
             // 用局部引用，避免检查后、调用前 instance 被 onDestroy 置空
             val svc = instance
             if (svc == null) {
@@ -43,6 +44,7 @@ class GestureAccessibilityService : AccessibilityService() {
         }
 
         fun swipeDown() {
+            if (!GestureSettings.actionEnabled) return
             val svc = instance
             if (svc == null) {
                 Log.w(TAG, "swipeDown FAILED: AccessibilityService not enabled!")
@@ -54,6 +56,7 @@ class GestureAccessibilityService : AccessibilityService() {
 
         /** 单击（手势触发点击操作） */
         fun click() {
+            if (!GestureSettings.actionEnabled) return
             val svc = instance
             if (svc == null) {
                 Log.w(TAG, "click FAILED: AccessibilityService not enabled!")
@@ -65,6 +68,7 @@ class GestureAccessibilityService : AccessibilityService() {
 
         /** 长按（手势触发长按操作） */
         fun longPress() {
+            if (!GestureSettings.actionEnabled) return
             val svc = instance
             if (svc == null) {
                 Log.w(TAG, "longPress FAILED: AccessibilityService not enabled!")
@@ -76,6 +80,7 @@ class GestureAccessibilityService : AccessibilityService() {
 
         /** 拖动开始：在指定像素坐标按下 */
         fun dragStart(x: Float, y: Float) {
+            if (!GestureSettings.actionEnabled) return
             val svc = instance
             if (svc == null) {
                 Log.w(TAG, "dragStart FAILED: AccessibilityService not enabled!")

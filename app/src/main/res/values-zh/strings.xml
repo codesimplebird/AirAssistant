@@ -18,7 +18,7 @@
     <string name="label_num_hands">手部数量</string>
     <string name="label_delegate">计算委派</string>
     <string name="label_gesture_enabled">手势识别</string>
-    <string name="label_swipe_interval">滑动间隔</string>
+    <string name="label_swipe_interval">防回滑间隔</string>
     <string name="label_section_params">实时参数</string>
     <string name="label_section_gesture">手势控制</string>
     <string name="segment_up">上滑</string>
@@ -30,11 +30,11 @@
     <string name="label_gesture_actions_summary">右挥、左挥、捏合</string>
     <string name="label_advanced_settings_summary">性能与手势灵敏度</string>
     <string name="label_detection_thresholds_section">检测阈值</string>
-    <string name="label_wave_displacement">挥手幅度</string>
+    <string name="label_wave_displacement">挥手距离</string>
     <string name="label_wave_speed">挥手速度</string>
     <string name="label_pinch_threshold">捏合识别阈值</string>
-    <string name="label_fist_sensitivity">握拳灵敏度</string>
-    <string name="label_palm_sensitivity">张掌灵敏度</string>
+    <string name="label_fist_sensitivity">握拳弯曲阈值</string>
+    <string name="label_palm_sensitivity">张掌伸展阈值</string>
     <string name="help_fist_sensitivity">数值越小，四指需要弯曲得更紧才会触发握拳。数值越小越难触发。</string>
     <string name="help_palm_sensitivity">数值越大，手指需要伸展得更开才会触发张掌。数值越大越难触发。</string>
     <string name="help_right_wave">检测到手掌向右挥动时执行指定操作（上滑/下滑/点击/长按）。挥动的幅度与速度可在高级设置中调整。</string>
@@ -54,8 +54,8 @@
     <string name="help_delegate">CPU 兼容性最好；GPU 推理更快，不支持的设备会自动回退到 CPU。</string>
     <string name="help_gesture_enabled">允许通过挥手、捏合手势控制手机的总开关。</string>
     <string name="help_camera_preview">关闭后前台显示占位画面，后台手势识别继续运行。</string>
-    <string name="label_show_hint">挥手检测提示</string>
-    <string name="label_hint_background">后台显示提示</string>
+    <string name="label_show_hint">手势生效提示</string>
+    <string name="label_hint_background">后台提示条</string>
     <string name="label_hint_duration">提示时长</string>
     <string name="label_floating_window">后台悬浮窗</string>
     <string name="label_vibration">震动反馈</string>
@@ -76,17 +76,17 @@
     <string name="label_swipe_section">滑动设置</string>
     <string name="label_feedback_section">提示与反馈</string>
     <string name="label_general_section">通用</string>
-    <string name="label_swipe_x">滑动 X 位置</string>
-    <string name="label_swipe_start">滑动起点（底部）</string>
-    <string name="label_swipe_end">滑动终点（顶部）</string>
-    <string name="label_swipe_speed">滑动速度（时长）</string>
+    <string name="label_swipe_x">滑动横向位置</string>
+    <string name="label_swipe_start">滑动起点高度（底部）</string>
+    <string name="label_swipe_end">滑动终点高度（顶部）</string>
+    <string name="label_swipe_speed">滑动时长</string>
     <string name="label_swap_directions">交换滑动方向</string>
 
-    <string name="label_click_x">点击 X</string>
-    <string name="label_click_y">点击 Y</string>
-    <string name="label_longpress_x">长按 X</string>
-    <string name="label_longpress_y">长按 Y</string>
-    <string name="label_longpress_duration">长按保持时长</string>
+    <string name="label_click_x">点击位置 X</string>
+    <string name="label_click_y">点击位置 Y</string>
+    <string name="label_longpress_x">长按位置 X</string>
+    <string name="label_longpress_y">长按位置 Y</string>
+    <string name="label_longpress_duration">长按持续时间</string>
     <string name="label_position_unit">位置单位</string>
     <string name="unit_percent">百分比</string>
     <string name="unit_pixel">坐标</string>
@@ -95,7 +95,7 @@
     <string name="feedback_left_wave">检测到左挥手 → 下滑</string>
     <string name="feedback_applied">已生效</string>
     <string name="feedback_not_applied_cooldown">未生效：间隔未到</string>
-    <string name="feedback_not_applied_disabled">未生效：滑动操作已关闭</string>
+    <string name="feedback_not_applied_disabled">未生效：手势识别已关闭</string>
     <string name="feedback_not_applied_accessibility">未生效：无障碍服务未开启</string>
 
     <string name="accessibility_status_on">● 无障碍：已开启</string>

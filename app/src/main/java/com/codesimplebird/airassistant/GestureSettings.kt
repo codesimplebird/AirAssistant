@@ -14,6 +14,7 @@ object GestureSettings {
 
     private const val PREFS_NAME = "gesture_settings"
     private const val KEY_GESTURE_ENABLED = "gesture_enabled"
+    private const val KEY_ACTION_ENABLED = "action_enabled"
     private const val KEY_SWIPE_COOLDOWN_MS = "swipe_cooldown_ms"
     private const val KEY_SHOW_HINT = "show_hint"
     private const val KEY_HINT_IN_BACKGROUND = "hint_in_background"
@@ -52,6 +53,7 @@ object GestureSettings {
     private const val KEY_CLICK_Y_PERCENT_LEGACY = "click_y_percent"
 
     const val DEFAULT_GESTURE_ENABLED = true
+    const val DEFAULT_ACTION_ENABLED = true
     const val DEFAULT_SWIPE_COOLDOWN_MS = 1000L
     const val MIN_SWIPE_COOLDOWN_MS = 500L
     const val MAX_SWIPE_COOLDOWN_MS = 3000L
@@ -163,6 +165,10 @@ object GestureSettings {
 
     @Volatile
     var gestureEnabled: Boolean = DEFAULT_GESTURE_ENABLED
+
+    /** 操作执行开关：关闭后识别仍进行、提示仍显示，但滑动/点击/长按/拖动不会真正作用于屏幕 */
+    @Volatile
+    var actionEnabled: Boolean = DEFAULT_ACTION_ENABLED
 
     @Volatile
     var swipeCooldownMs: Long = DEFAULT_SWIPE_COOLDOWN_MS
@@ -295,6 +301,7 @@ object GestureSettings {
         appContext = context.applicationContext
         val prefs = appContext!!.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         gestureEnabled = prefs.getBoolean(KEY_GESTURE_ENABLED, DEFAULT_GESTURE_ENABLED)
+        actionEnabled = prefs.getBoolean(KEY_ACTION_ENABLED, DEFAULT_ACTION_ENABLED)
         swipeCooldownMs = prefs.getLong(KEY_SWIPE_COOLDOWN_MS, DEFAULT_SWIPE_COOLDOWN_MS)
         showHint = prefs.getBoolean(KEY_SHOW_HINT, DEFAULT_SHOW_HINT)
         hintInBackground = prefs.getBoolean(KEY_HINT_IN_BACKGROUND, DEFAULT_HINT_IN_BACKGROUND)
@@ -391,6 +398,11 @@ object GestureSettings {
 
     fun updateGestureEnabled(enabled: Boolean) {
         gestureEnabled = enabled
+        save()
+    }
+
+    fun updateActionEnabled(enabled: Boolean) {
+        actionEnabled = enabled
         save()
     }
 
@@ -585,6 +597,7 @@ object GestureSettings {
     private fun save() {
         appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)?.edit()
             ?.putBoolean(KEY_GESTURE_ENABLED, gestureEnabled)
+            ?.putBoolean(KEY_ACTION_ENABLED, actionEnabled)
             ?.putLong(KEY_SWIPE_COOLDOWN_MS, swipeCooldownMs)
             ?.putBoolean(KEY_SHOW_HINT, showHint)
             ?.putBoolean(KEY_HINT_IN_BACKGROUND, hintInBackground)
