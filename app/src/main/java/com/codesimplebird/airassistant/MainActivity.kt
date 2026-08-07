@@ -363,87 +363,28 @@ class MainActivity : AppCompatActivity() {
      */
     private fun showSettingsDialog() {
         val view = layoutInflater.inflate(R.layout.dialog_settings, null)
+        // 无系统标题/按钮面板：标题与关闭按钮在自定义布局内，
+        // 保证弹窗四角大圆角不被系统面板矩形覆盖
         val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.settings_dialog_title)
             .setView(view)
-            .setNegativeButton(R.string.button_close, null)
             .create()
         dialog.window?.setWindowAnimations(R.style.DialogAnimStyle)
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
+        // 独立圆角弹窗：四周留边距，四角大圆角清晰可见（非全高贴边面板）
         dialog.window?.attributes = dialog.window?.attributes?.apply {
-            width = (resources.displayMetrics.widthPixels * 0.85f).toInt()
-            height = android.view.WindowManager.LayoutParams.MATCH_PARENT
-            gravity = android.view.Gravity.END
+            width = (resources.displayMetrics.widthPixels * 0.86f).toInt()
+            height = (resources.displayMetrics.heightPixels * 0.85f).toInt()
+            gravity = android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
         }
-        // 全屏占满：延伸到状态栏与导航栏区域
-        dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
-        dialog.window?.addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            dialog.window?.setDecorFitsSystemWindows(false)
-        } else {
-            @Suppress("DEPRECATION")
-            dialog.window?.decorView?.systemUiVisibility =
-                android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                    android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-        }
-        dialog.window?.statusBarColor = android.graphics.Color.parseColor("#F0F0F5")
-        dialog.window?.navigationBarColor = android.graphics.Color.parseColor("#F0F0F5")
-        @Suppress("DEPRECATION")
-        dialog.window?.decorView?.systemUiVisibility =
-            dialog.window?.decorView?.systemUiVisibility?.or(
-                android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-            )?.or(android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
-                ?: android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-                    android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
         bindSettingsDialog(view, dialog)
     }
 
     private fun bindSettingsDialog(view: View, dialog: AlertDialog) {
 
-        // 全屏沉浸：面板背景铺满到状态栏与导航栏后面，
-        // 仅标题区与底部按钮区避让系统栏（背景同色，视觉连片）
-        val panelBg = android.graphics.Color.parseColor("#F0F0F5")
-        dialog.window?.decorView?.let { decor ->
-            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(decor) { v, insets ->
-                val top = insets.getInsets(
-                    androidx.core.view.WindowInsetsCompat.Type.statusBars()
-                ).top
-                val bottom = insets.getInsets(
-                    androidx.core.view.WindowInsetsCompat.Type.navigationBars()
-                ).bottom
-                val content = v.findViewById<android.view.ViewGroup>(android.R.id.content)
-                val topPanelId = v.resources.getIdentifier("topPanel", "id", "android")
-                val buttonPanelId = v.resources.getIdentifier("buttonPanel", "id", "android")
-                content?.let { c ->
-                    for (i in 0 until c.childCount) {
-                        val panel = c.getChildAt(i)
-                        if (panel is android.view.ViewGroup) {
-                            panel.setBackgroundColor(panelBg)
-                            for (j in 0 until panel.childCount) {
-                                val sub = panel.getChildAt(j)
-                                when (sub?.id) {
-                                    topPanelId -> {
-                                        sub.setBackgroundColor(panelBg)
-                                        sub.setPadding(
-                                            sub.paddingLeft, top,
-                                            sub.paddingRight, sub.paddingBottom
-                                        )
-                                    }
-                                    buttonPanelId -> {
-                                        sub.setBackgroundColor(panelBg)
-                                        sub.setPadding(
-                                            sub.paddingLeft, sub.paddingTop,
-                                            sub.paddingRight, bottom
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                insets
-            }
+        // 独立圆角弹窗：窗口内容与系统栏隔离，无需沉浸处理
+        view.findViewById<View>(R.id.btn_close_settings).setOnClickListener {
+            dialog.dismiss()
         }
 
         // 带后缀的 id 查找（右挥 _r / 左挥 _l 两套参数区共用）
