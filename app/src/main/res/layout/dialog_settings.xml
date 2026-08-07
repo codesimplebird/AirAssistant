@@ -2726,11 +2726,6 @@
                         android:layout_marginStart="14dp"
                         android:background="#E5E5EA" />
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
@@ -2876,11 +2871,6 @@
                         android:layout_marginStart="14dp"
                         android:background="#E5E5EA" />
 
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
