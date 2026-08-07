@@ -64,8 +64,8 @@ class MainActivity : AppCompatActivity() {
     private var settingsTab = 0
 
     /** 手势操作 / 高级设置折叠状态；会话内保持，重开面板不重置 */
-    private var gestureActionsExpanded = false
-    private var advancedSettingsExpanded = false
+    private var gestureActionsExpanded = true
+    private var advancedSettingsExpanded = true
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))

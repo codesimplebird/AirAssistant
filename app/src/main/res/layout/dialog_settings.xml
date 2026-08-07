@@ -17,7 +17,7 @@
 
         <!-- 手势操作卡片：右挥/左挥开关 + 操作方式 + 参数区 -->
                 <!-- 设置分区 Tab：手势 / 高级 / 通用 -->
-        <LinearLayout android:id="@+id/settings_tab_bar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:background="@drawable/bg_stepper" android:gravity="center" android:orientation="horizontal" android:padding="2dp">
+        <LinearLayout android:id="@+id/settings_tab_bar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:background="@drawable/bg_tab_bar" android:gravity="center" android:orientation="horizontal" android:padding="2dp">
             <TextView android:id="@+id/tab_gesture" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:background="@drawable/bg_segment_selected" android:gravity="center" android:text="@string/tab_gesture" android:textColor="@color/segment_text" android:textSize="13sp" android:textStyle="bold" />
             <TextView android:id="@+id/tab_advanced" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:background="@drawable/bg_segment_selected" android:gravity="center" android:text="@string/tab_advanced" android:textColor="@color/segment_text" android:textSize="13sp" android:textStyle="bold" />
             <TextView android:id="@+id/tab_general" android:layout_width="0dp" android:layout_height="36dp" android:layout_weight="1" android:background="@drawable/bg_segment_selected" android:gravity="center" android:text="@string/tab_general" android:textColor="@color/segment_text" android:textSize="13sp" android:textStyle="bold" />
