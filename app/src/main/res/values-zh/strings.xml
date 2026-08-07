@@ -132,6 +132,9 @@
     <string name="camera_preview_off_hint">后台隔空手势识别继续运行</string>
 
     <string name="label_gesture_action_section">手势操作</string>
+    <string name="tab_gesture">手势</string>
+    <string name="tab_advanced">高级</string>
+    <string name="tab_general">通用</string>
     <string name="label_right_wave">右挥手势</string>
     <string name="label_left_wave">左挥手势</string>
     <string name="label_pinch">捏合手势</string>

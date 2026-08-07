@@ -135,6 +135,9 @@
     <string name="camera_preview_off_hint">Air gesture control keeps running in background</string>
 
     <string name="label_gesture_action_section">Gesture Actions</string>
+    <string name="tab_gesture">Gestures</string>
+    <string name="tab_advanced">Advanced</string>
+    <string name="tab_general">General</string>
     <string name="label_right_wave">Right wave</string>
     <string name="label_left_wave">Left wave</string>
     <string name="label_pinch">Pinch fingers</string>

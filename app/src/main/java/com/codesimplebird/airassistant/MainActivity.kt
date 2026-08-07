@@ -60,6 +60,13 @@ class MainActivity : AppCompatActivity() {
     private val statusHandler = Handler(Looper.getMainLooper())
     private var lastAccessibilityConnected: Boolean? = null
 
+    /** 设置面板分区 Tab（0=手势 1=高级 2=通用）；会话内保持，重开面板不重置 */
+    private var settingsTab = 0
+
+    /** 手势操作 / 高级设置折叠状态；会话内保持，重开面板不重置 */
+    private var gestureActionsExpanded = false
+    private var advancedSettingsExpanded = false
+
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
     }
@@ -941,8 +948,6 @@ class MainActivity : AppCompatActivity() {
         var rightParamsExpanded = true
         var leftParamsExpanded = true
         var pinchParamsExpanded = true
-        var gestureActionsExpanded = false
-        var advancedSettingsExpanded = false
 
         fun applyParamsExpanded(containerId: Int, chevronId: Int, expanded: Boolean) {
             val container = view.findViewById<View>(containerId)
@@ -988,14 +993,6 @@ class MainActivity : AppCompatActivity() {
                 gestureActionsExpanded
             )
         }
-        view.findViewById<View>(R.id.row_toggle_advanced_settings).setOnClickListener {
-            advancedSettingsExpanded = !advancedSettingsExpanded
-            applyParamsExpanded(
-                R.id.container_advanced_settings,
-                R.id.chevron_advanced_settings,
-                advancedSettingsExpanded
-            )
-        }
         applyParamsExpanded(
             R.id.container_gesture_actions,
             R.id.chevron_gesture_actions,
@@ -1006,6 +1003,40 @@ class MainActivity : AppCompatActivity() {
             R.id.chevron_advanced_settings,
             advancedSettingsExpanded
         )
+
+        // ── 设置分区 Tab：手势 / 高级 / 通用 ──
+        val tabGesture = view.findViewById<TextView>(R.id.tab_gesture)
+        val tabAdvanced = view.findViewById<TextView>(R.id.tab_advanced)
+        val tabGeneral = view.findViewById<TextView>(R.id.tab_general)
+        val tabGestureHeader = view.findViewById<View>(R.id.tab_gesture_header)
+        val tabGestureLl = view.findViewById<View>(R.id.tab_gesture_ll)
+        val tabAdvancedLl = view.findViewById<View>(R.id.advanced_settings_card)
+        val tabGeneralLl = view.findViewById<View>(R.id.tab_general_ll)
+        fun switchSettingsTab(tab: Int) {
+            settingsTab = tab
+            tabGesture.isSelected = tab == 0
+            tabAdvanced.isSelected = tab == 1
+            tabGeneral.isSelected = tab == 2
+            tabGestureHeader.visibility = if (tab == 0) View.VISIBLE else View.GONE
+            tabGestureLl.visibility = if (tab == 0) View.VISIBLE else View.GONE
+            tabAdvancedLl.visibility = if (tab == 1) View.VISIBLE else View.GONE
+            tabGeneralLl.visibility = if (tab == 2) View.VISIBLE else View.GONE
+            // 切换分区后回到面板顶部，避免停留在上一个分区的滚动位置
+            view.scrollTo(0, 0)
+        }
+        tabGesture.setOnClickListener {
+            switchSettingsTab(0)
+            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+        }
+        tabAdvanced.setOnClickListener {
+            switchSettingsTab(1)
+            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+        }
+        tabGeneral.setOnClickListener {
+            switchSettingsTab(2)
+            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+        }
+        switchSettingsTab(settingsTab)
 
         // 行显隐带淡入淡出动效
         fun animateVisibility(v: View, visible: Boolean) {
