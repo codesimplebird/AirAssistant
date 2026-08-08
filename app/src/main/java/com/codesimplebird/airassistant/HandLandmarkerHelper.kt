@@ -458,7 +458,8 @@ class HandLandmarkerHelper(
                             }
                             WaveDetector.State.DETECTED -> {
                                 when {
-                                    !GestureSettings.gestureEnabled -> reason = "disabled"
+                                    // 总开关关闭：识别完全静默（不提示不执行，省电）
+                                    !GestureSettings.gestureEnabled -> waveDetector.reset()
                                     !GestureSettings.actionEnabled -> reason = "action_disabled"
                                     actionDispatcher?.isReady() != true -> reason = "accessibility_off"
                                     else -> {
@@ -541,9 +542,8 @@ class HandLandmarkerHelper(
         when (state) {
             PinchDetector.State.DEBOUNCED -> reason = "cooldown"
             PinchDetector.State.RELEASED -> when {
-                !GestureSettings.gestureEnabled || !GestureSettings.pinchEnabled -> {
-                    reason = "disabled"
-                }
+                // 总开关关闭：识别完全静默（不提示不执行）
+                !GestureSettings.gestureEnabled || !GestureSettings.pinchEnabled -> return
                 !GestureSettings.actionEnabled -> reason = "action_disabled"
                 actionDispatcher?.isReady() != true -> reason = "accessibility_off"
                 else -> {
@@ -626,6 +626,12 @@ class HandLandmarkerHelper(
      * 姿态激活（HOLDING/TRIGGERED/DEBOUNCED）时由调用方抑制捏合与挥手。
      */
     private fun detectStaticGestures(hand: List<NormalizedLandmark>): StaticResult {
+        // 总开关关闭：静态识别完全静默（检测器复位，不提示不执行）
+        if (!GestureSettings.gestureEnabled) {
+            fistDetector.reset()
+            palmDetector.reset()
+            return StaticResult(StaticGestureDetector.State.NONE, StaticGestureDetector.State.NONE)
+        }
         val fistState = if (GestureSettings.fistEnabled) {
             // 阈值每次读取，设置页修改后立即生效
             fistDetector.detect(
