@@ -17,6 +17,7 @@ package com.codesimplebird.airassistant
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Matrix
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -208,14 +209,39 @@ class HandLandmarkerHelper(
                 )
             }
         }
-        val rotatedBitmap = Bitmap.createBitmap(
-            bitmapBuffer, 0, 0, bitmapBuffer.width, bitmapBuffer.height,
-            matrix, true
-        )
 
-        val mpImage = BitmapImageBuilder(rotatedBitmap).build()
+        // 无旋转/翻转时直接复用 bitmapBuffer（零分配）；
+        // 需要变换时绘制到复用的旋转缓冲（避免每帧 createBitmap 分配，降低 GC 压力）
+        val mpImage = if (matrix.isIdentity) {
+            BitmapImageBuilder(bitmapBuffer).build()
+        } else {
+            BitmapImageBuilder(obtainRotatedBitmap(bitmapBuffer, matrix)).build()
+        }
 
         detectAsync(mpImage, frameTime)
+    }
+
+    /** 复用旋转输出位图：MediaPipe 同步拷贝像素后返回，复用安全 */
+    private var reusableRotatedBitmap: Bitmap? = null
+    private var reusableRotatedW = 0
+    private var reusableRotatedH = 0
+
+    private fun obtainRotatedBitmap(source: Bitmap, matrix: Matrix): Bitmap {
+        // 90° 旋转会交换宽高；前置水平翻转不改变尺寸
+        val outW = source.height
+        val outH = source.width
+        var cached = reusableRotatedBitmap
+        if (cached == null || cached.isRecycled ||
+            reusableRotatedW != outW || reusableRotatedH != outH
+        ) {
+            cached = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
+            reusableRotatedBitmap = cached
+            reusableRotatedW = outW
+            reusableRotatedH = outH
+        }
+        cached.eraseColor(android.graphics.Color.TRANSPARENT)
+        Canvas(cached).drawBitmap(source, matrix, null)
+        return cached
     }
 
     // Run hand hand landmark using MediaPipe Hand Landmarker API
