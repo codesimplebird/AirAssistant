@@ -302,6 +302,7 @@
                             android:entries="@array/theme_entries"
                             android:minWidth="132dp"
                             android:spinnerMode="dropdown"
+android:popupTheme="@style/SpinnerPopupTheme"
                             android:theme="@style/BottomSheetSpinnerItemStyle" />
                     </RelativeLayout>
 
@@ -335,7 +336,8 @@
                     android:entries="@array/language_entries"
                     android:minWidth="100dp"
                     android:spinnerMode="dropdown"
-                    android:theme="@style/BottomSheetSpinnerItemStyle" />
+android:popupTheme="@style/SpinnerPopupTheme"
+                            android:theme="@style/BottomSheetSpinnerItemStyle" />
             </RelativeLayout>
         </LinearLayout>
 

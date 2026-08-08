@@ -439,6 +439,7 @@
                             android:entries="@array/unit_entries"
                             android:minWidth="100dp"
                             android:spinnerMode="dropdown"
+android:popupTheme="@style/SpinnerPopupTheme"
                             android:theme="@style/BottomSheetSpinnerItemStyle" />
                     </RelativeLayout>
 
@@ -1188,6 +1189,7 @@
                             android:entries="@array/unit_entries"
                             android:minWidth="100dp"
                             android:spinnerMode="dropdown"
+android:popupTheme="@style/SpinnerPopupTheme"
                             android:theme="@style/BottomSheetSpinnerItemStyle" />
                     </RelativeLayout>
 

@@ -578,7 +578,8 @@
                         android:entries="@array/unit_entries"
                         android:minWidth="100dp"
                         android:spinnerMode="dropdown"
-                        android:theme="@style/BottomSheetSpinnerItemStyle" />
+android:popupTheme="@style/SpinnerPopupTheme"
+                            android:theme="@style/BottomSheetSpinnerItemStyle" />
                 </RelativeLayout>
 
                 <View
@@ -1326,7 +1327,8 @@
                         android:entries="@array/unit_entries"
                         android:minWidth="100dp"
                         android:spinnerMode="dropdown"
-                        android:theme="@style/BottomSheetSpinnerItemStyle" />
+android:popupTheme="@style/SpinnerPopupTheme"
+                            android:theme="@style/BottomSheetSpinnerItemStyle" />
                 </RelativeLayout>
 
                 <View
@@ -2089,6 +2091,7 @@
                             android:entries="@array/unit_entries"
                             android:minWidth="100dp"
                             android:spinnerMode="dropdown"
+android:popupTheme="@style/SpinnerPopupTheme"
                             android:theme="@style/BottomSheetSpinnerItemStyle" />
                     </RelativeLayout>
 
@@ -2909,6 +2912,7 @@
                             android:entries="@array/performance_mode_entries"
                             android:minWidth="120dp"
                             android:spinnerMode="dropdown"
+android:popupTheme="@style/SpinnerPopupTheme"
                             android:theme="@style/BottomSheetSpinnerItemStyle" />
                     </RelativeLayout>
 

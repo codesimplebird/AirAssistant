@@ -31,10 +31,13 @@
         <!-- Customize your theme here. -->
     </style>
 
-    <style name="BottomSheetSpinnerItemStyle" parent="Widget.AppCompat.Light.DropDownItem.Spinner">
+    <style name="BottomSheetSpinnerItemStyle" parent="Widget.AppCompat.DropDownItem.Spinner">
         <item name="android:textSize">@dimen/bottom_sheet_text_size</item>
         <item name="android:textColor">@color/sheet_dark_text</item>
     </style>
+
+    <!-- 下拉弹窗跟随 DayNight：浅色白底黑字，深色/赛博下自动深底浅字 -->
+    <style name="SpinnerPopupTheme" parent="Theme.AppCompat.DayNight" />
 
     <style name="AppThemeProgressStyle">
         <item name="colorAccent">@color/mp_color_primary_variant</item>
