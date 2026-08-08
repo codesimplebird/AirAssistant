@@ -28,10 +28,10 @@
     <string name="segment_drag">拖动</string>
     <string name="help_fist">四指握拳并保持片刻后触发一次操作，适合作为确认手势。</string>
     <string name="help_palm">五指伸展张开手掌并保持片刻后触发一次操作，需保持片刻防止误触。</string>
-    <string name="label_advanced_settings">高级设置</string>
-    <string name="label_gesture_actions_summary">右挥、左挥、捏合</string>
-    <string name="label_advanced_settings_summary">性能与手势灵敏度</string>
-    <string name="label_detection_thresholds_section">检测阈值</string>
+    <string name="label_advanced_settings">识别灵敏度与性能</string>
+    <string name="label_gesture_actions_summary">右挥、左挥、捏合、握拳、张掌</string>
+    <string name="label_advanced_settings_summary">阈值、响应速度与耗电平衡</string>
+    <string name="label_detection_thresholds_section">识别灵敏度</string>
     <string name="label_wave_displacement">挥手距离</string>
     <string name="label_wave_speed">挥手速度</string>
     <string name="label_pinch_threshold">捏合识别阈值</string>
@@ -39,8 +39,8 @@
     <string name="label_palm_sensitivity">张掌伸展阈值</string>
     <string name="help_fist_sensitivity">四指弯曲程度需低于该值才判定为握拳。数值越小，需要握得越紧才触发（越难触发）。</string>
     <string name="help_palm_sensitivity">手指伸展程度需超过该值才判定为张掌。数值越大，需要伸得越开才触发（越难触发）。</string>
-    <string name="help_right_wave">检测到手掌向右挥动时执行指定操作（上滑/下滑/点击/长按）。挥动的幅度与速度可在高级设置中调整。</string>
-    <string name="help_left_wave">检测到手掌向左挥动时执行指定操作（上滑/下滑/点击/长按）。挥动的幅度与速度可在高级设置中调整。</string>
+    <string name="help_right_wave">检测到手掌向右挥动时执行指定操作（上滑/下滑/点击/长按）。挥动距离与速度可在“识别灵敏度”中调整。</string>
+    <string name="help_left_wave">检测到手掌向左挥动时执行指定操作（上滑/下滑/点击/长按）。挥动距离与速度可在“识别灵敏度”中调整。</string>
     <string name="help_pinch">拇指与食指捏合后松开时执行一次操作（上滑/下滑/点击/长按）。</string>
     <string name="help_wave_distance">挥手移动的最小距离（相对画面比例）。数值越小，轻微挥手即可触发，但误触可能增多。</string>
     <string name="help_wave_speed">挥手所需的最低挥动速度（挥得越快越容易触发）。数值越小越灵敏。</string>
@@ -61,7 +61,7 @@
     <string name="label_hint_duration">提示时长</string>
     <string name="label_floating_window">后台悬浮窗</string>
     <string name="label_vibration">震动反馈</string>
-    <string name="label_performance_mode">性能模式</string>
+    <string name="label_performance_mode">响应与省电</string>
     <string name="performance_mode_auto">自动</string>
     <string name="performance_mode_power_saving">省电</string>
     <string name="performance_mode_standard">标准</string>
@@ -76,8 +76,8 @@
     <string name="settings_dialog_title">设置</string>
     <string name="help_desc">帮助说明</string>
     <string name="label_swipe_section">滑动设置</string>
-    <string name="label_feedback_section">提示与反馈</string>
-    <string name="label_general_section">通用</string>
+    <string name="label_feedback_section">反馈方式</string>
+    <string name="label_general_section">系统与权限</string>
     <string name="label_swipe_x">滑动横向位置</string>
     <string name="label_swipe_start">滑动起点高度（底部）</string>
     <string name="label_swipe_end">滑动终点高度（顶部）</string>
@@ -104,7 +104,7 @@
     <string name="accessibility_status_on">● 无障碍：已开启</string>
     <string name="accessibility_status_off">● 无障碍：未开启</string>
 
-    <string name="label_section_diagnostics">诊断信息</string>
+    <string name="label_section_diagnostics">运行状态</string>
     <string name="button_export_logs">导出日志</string>
     <string name="diag_model_ok">模型：已加载</string>
     <string name="diag_model_failed">模型：加载失败</string>
@@ -135,9 +135,9 @@
     <string name="camera_preview_off_hint">后台隔空手势识别继续运行</string>
 
     <string name="label_gesture_action_section">手势操作</string>
-    <string name="tab_gesture">手势</string>
-    <string name="tab_advanced">高级</string>
-    <string name="tab_general">通用</string>
+    <string name="tab_gesture">手势动作</string>
+    <string name="tab_advanced">识别灵敏度</string>
+    <string name="tab_general">系统设置</string>
     <string name="label_right_wave">右挥手势</string>
     <string name="label_left_wave">左挥手势</string>
     <string name="label_pinch">捏合手势</string>
@@ -166,10 +166,10 @@
     <string name="action_click">点击</string>
     <string name="action_longpress">长按</string>
 
-    <string name="quick_gesture_label">滑动操作</string>
+    <string name="quick_gesture_label">屏幕操作</string>
     <string name="quick_camera_label">相机画面</string>
 
-    <string name="label_background_keep">后台保活</string>
+    <string name="label_background_keep">后台运行</string>
     <string name="keep_battery_ok">电池优化：已加入白名单</string>
     <string name="keep_battery_off">电池优化：受限制，后台手势可能被系统结束</string>
     <string name="keep_battery_button">加入白名单</string>

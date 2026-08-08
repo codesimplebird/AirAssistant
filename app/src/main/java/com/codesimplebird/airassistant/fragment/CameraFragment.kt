@@ -195,8 +195,8 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         effective: Boolean,
         reason: String
     ) {
-        // 手势状态卡点亮（独立于提示开关）
-        if (effective && direction != WaveDetector.Direction.NONE) {
+        // 手势状态卡点亮（识别到即点亮，与动作是否执行无关）
+        if (direction != WaveDetector.Direction.NONE) {
             pulseGestureStatus(
                 if (direction == WaveDetector.Direction.RIGHT) {
                     R.id.gesture_status_icon_r to R.id.gesture_status_label_r
@@ -216,9 +216,7 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
     }
 
     override fun onPinchDetected(effective: Boolean, reason: String) {
-        if (effective) {
-            pulseGestureStatus(R.id.gesture_status_icon_p to R.id.gesture_status_label_p)
-        }
+        pulseGestureStatus(R.id.gesture_status_icon_p to R.id.gesture_status_label_p)
         if (!GestureSettings.showHint) return
         val host = activity as? MainActivity ?: return
         host.runOnUiThread {
@@ -232,15 +230,13 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         effective: Boolean,
         reason: String
     ) {
-        if (effective) {
-            pulseGestureStatus(
-                if (gesture == HandLandmarkerHelper.StaticGesture.FIST) {
-                    R.id.gesture_status_icon_f to R.id.gesture_status_label_f
-                } else {
-                    R.id.gesture_status_icon_m to R.id.gesture_status_label_m
-                }
-            )
-        }
+        pulseGestureStatus(
+            if (gesture == HandLandmarkerHelper.StaticGesture.FIST) {
+                R.id.gesture_status_icon_f to R.id.gesture_status_label_f
+            } else {
+                R.id.gesture_status_icon_m to R.id.gesture_status_label_m
+            }
+        )
         if (!GestureSettings.showHint) return
         val host = activity as? MainActivity ?: return
         host.runOnUiThread {

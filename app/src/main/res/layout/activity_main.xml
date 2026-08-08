@@ -42,9 +42,10 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="?attr/actionBarSize"
-            android:layout_alignParentTop="true"
-            android:background="@drawable/bg_toolbar_gradient">
+             android:minHeight="?attr/actionBarSize"
+             android:layout_alignParentTop="true"
+             android:background="@drawable/bg_toolbar_gradient"
+             android:elevation="2dp">
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -59,8 +60,8 @@
                     android:contentDescription="@string/app_brand_name"
                     android:src="@drawable/ic_brand_hand" />
 
-                <TextView
-                    android:id="@+id/logo_title"
+                 <TextView
+                     android:id="@+id/logo_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
@@ -68,27 +69,24 @@
                     android:text="@string/app_brand_name"
                     android:textColor="@color/text_primary"
                     android:textSize="18sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </androidx.appcompat.widget.Toolbar>
+                     android:textStyle="bold" />
+             </LinearLayout>
 
-        <!-- 设置入口（右上角，线性齿轮图标，无胶囊背景） -->
-        <ImageView
-            android:id="@+id/btn_settings"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_below="@id/toolbar"
-            android:layout_alignParentEnd="true"
-            android:layout_marginTop="8dp"
-            android:layout_marginEnd="12dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:clickable="true"
-            android:contentDescription="@string/button_settings"
-            android:focusable="true"
-            android:padding="8dp"
-            android:src="@drawable/ic_settings_outline" />
+             <ImageView
+                 android:id="@+id/btn_settings"
+                 android:layout_width="40dp"
+                 android:layout_height="40dp"
+                 android:layout_gravity="end|center_vertical"
+                 android:layout_marginEnd="4dp"
+                 android:background="?attr/selectableItemBackgroundBorderless"
+                 android:clickable="true"
+                 android:contentDescription="@string/button_settings"
+                 android:focusable="true"
+                 android:padding="8dp"
+                 android:src="@drawable/ic_settings_outline" />
+         </androidx.appcompat.widget.Toolbar>
 
-        <!-- 主界面快捷开关胶囊（左上角，白底圆角：无障碍状态点 + 滑动操作 + 相机画面） -->
+         <!-- 主界面快捷开关胶囊（左上角，白底圆角：无障碍状态点 + 滑动操作 + 相机画面） -->
         <LinearLayout
             android:id="@+id/quick_controls"
             android:layout_width="wrap_content"
@@ -98,6 +96,7 @@
             android:layout_marginTop="6dp"
             android:alpha="0.92"
             android:background="@drawable/bg_quick_pill"
+            android:elevation="4dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="12dp"

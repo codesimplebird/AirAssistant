@@ -25,10 +25,10 @@
     <string name="label_section_gesture">Gesture Control</string>
     <string name="segment_up">Up</string>
     <string name="segment_down">Down</string>
-    <string name="label_advanced_settings">Advanced Settings</string>
-    <string name="label_gesture_actions_summary">Right wave, left wave, pinch</string>
-    <string name="label_advanced_settings_summary">Performance and gesture sensitivity</string>
-    <string name="label_detection_thresholds_section">Detection Thresholds</string>
+    <string name="label_advanced_settings">Recognition &amp; Performance</string>
+    <string name="label_gesture_actions_summary">Right wave, left wave, pinch, fist, open palm</string>
+    <string name="label_advanced_settings_summary">Thresholds, response speed and battery balance</string>
+    <string name="label_detection_thresholds_section">Recognition Sensitivity</string>
     <string name="label_wave_displacement">Wave Distance</string>
     <string name="label_wave_speed">Wave Speed</string>
     <string name="label_pinch_threshold">Pinch Threshold</string>
@@ -36,8 +36,8 @@
     <string name="label_palm_sensitivity">Palm Stretch Threshold</string>
     <string name="help_fist_sensitivity">A fist is recognized when finger bend falls below this value. Lower values require a tighter fist to trigger (harder).</string>
     <string name="help_palm_sensitivity">An open palm is recognized when finger extension exceeds this value. Higher values require wider fingers to trigger (harder).</string>
-    <string name="help_right_wave">When a rightward wave is detected, the assigned action runs (swipe up/down, click, long press). Wave distance and speed can be tuned in Advanced Settings.</string>
-    <string name="help_left_wave">When a leftward wave is detected, the assigned action runs (swipe up/down, click, long press). Wave distance and speed can be tuned in Advanced Settings.</string>
+    <string name="help_right_wave">When a rightward wave is detected, the assigned action runs (swipe up/down, click, long press). Tune wave distance and speed under Sensitivity.</string>
+    <string name="help_left_wave">When a leftward wave is detected, the assigned action runs (swipe up/down, click, long press). Tune wave distance and speed under Sensitivity.</string>
     <string name="help_pinch">Pinching the thumb and index finger together and releasing triggers one action (swipe up/down, click, long press).</string>
     <string name="help_wave_distance">Minimum hand movement (relative to frame) to trigger a wave. Lower values trigger on lighter waves but may cause false triggers.</string>
     <string name="help_wave_speed">Minimum wave speed to trigger recognition (faster waves trigger more easily). Lower values are more sensitive.</string>
@@ -58,7 +58,7 @@
     <string name="label_hint_duration">Hint Duration</string>
     <string name="label_floating_window">Background Preview</string>
     <string name="label_vibration">Vibration Feedback</string>
-    <string name="label_performance_mode">Performance Mode</string>
+    <string name="label_performance_mode">Response &amp; Battery</string>
     <string name="performance_mode_auto">Auto</string>
     <string name="performance_mode_power_saving">Power saving</string>
     <string name="performance_mode_standard">Standard</string>
@@ -73,8 +73,8 @@
     <string name="settings_dialog_title">Settings</string>
     <string name="help_desc">Help</string>
     <string name="label_swipe_section">Swipe Settings</string>
-    <string name="label_feedback_section">Hint &amp; Feedback</string>
-    <string name="label_general_section">General</string>
+    <string name="label_feedback_section">Feedback</string>
+    <string name="label_general_section">System &amp; Permissions</string>
     <string name="label_swipe_x">Swipe Horizontal Position</string>
     <string name="label_swipe_start">Swipe Start Height (Bottom)</string>
     <string name="label_swipe_end">Swipe End Height (Top)</string>
@@ -107,7 +107,7 @@
     <string name="accessibility_status_on">● Accessibility: On</string>
     <string name="accessibility_status_off">● Accessibility: Off</string>
 
-    <string name="label_section_diagnostics">Diagnostics</string>
+    <string name="label_section_diagnostics">Runtime Status</string>
     <string name="button_export_logs">Export Logs</string>
     <string name="diag_model_ok">Model: loaded</string>
     <string name="diag_model_failed">Model: load failed</string>
@@ -138,9 +138,9 @@
     <string name="camera_preview_off_hint">Air gesture control keeps running in background</string>
 
     <string name="label_gesture_action_section">Gesture Actions</string>
-    <string name="tab_gesture">Gestures</string>
-    <string name="tab_advanced">Advanced</string>
-    <string name="tab_general">General</string>
+    <string name="tab_gesture">Actions</string>
+    <string name="tab_advanced">Sensitivity</string>
+    <string name="tab_general">System</string>
     <string name="label_right_wave">Right wave</string>
     <string name="label_left_wave">Left wave</string>
     <string name="label_pinch">Pinch fingers</string>
@@ -172,10 +172,10 @@
     <string name="help_fist">Clenching all four fingers into a fist triggers one action after it is held briefly. Useful as a confirmation gesture.</string>
     <string name="help_palm">Opening the whole hand with straight fingers triggers one action. The pose must be held briefly to avoid accidental triggers.</string>
 
-    <string name="quick_gesture_label">Swipe Control</string>
+    <string name="quick_gesture_label">Screen Actions</string>
     <string name="quick_camera_label">Camera</string>
 
-    <string name="label_background_keep">Background Keep-alive</string>
+    <string name="label_background_keep">Background Running</string>
     <string name="keep_battery_ok">Battery optimization: whitelisted</string>
     <string name="keep_battery_off">Battery optimization: restricted — background gestures may be killed</string>
     <string name="keep_battery_button">Add to whitelist</string>
