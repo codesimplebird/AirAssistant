@@ -120,6 +120,15 @@ class GestureAccessibilityService : AccessibilityService() {
         mainHandler.post { performSwipe(source, up) }
     }
 
+    /** 派发系统手势；失败时记录日志（服务被停用/系统拒绝时返回 false） */
+    private fun dispatch(gesture: GestureDescription, action: String): Boolean {
+        val ok = dispatchGesture(gesture, null, null)
+        if (!ok) {
+            Log.w(TAG, "dispatchGesture FAILED: $action")
+        }
+        return ok
+    }
+
     /** 由推理线程调用；内部切主线程执行点击 */
     private fun dispatchTap(source: GestureSource, durationMs: Long) {
         mainHandler.post { performTap(source, durationMs) }
@@ -171,7 +180,7 @@ class GestureAccessibilityService : AccessibilityService() {
         dragElapsedMs = DRAG_SEGMENT_MS
         dragLastX = x
         dragLastY = y
-        dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
+        dispatch(GestureDescription.Builder().addStroke(stroke).build(), "dragStart")
     }
 
     private fun performDragMove(x: Float, y: Float) {
@@ -185,7 +194,7 @@ class GestureAccessibilityService : AccessibilityService() {
         dragElapsedMs += DRAG_SEGMENT_MS
         dragLastX = x
         dragLastY = y
-        dispatchGesture(GestureDescription.Builder().addStroke(next).build(), null, null)
+        dispatch(GestureDescription.Builder().addStroke(next).build(), "dragMove")
     }
 
     private fun performDragEnd(x: Float, y: Float) {
@@ -196,7 +205,7 @@ class GestureAccessibilityService : AccessibilityService() {
         val final = current.continueStroke(path, dragElapsedMs, DRAG_SEGMENT_MS, false)
         dragStroke = null
         dragElapsedMs = 0L
-        dispatchGesture(GestureDescription.Builder().addStroke(final).build(), null, null)
+        dispatch(GestureDescription.Builder().addStroke(final).build(), "dragEnd")
     }
 
     /** 拖拽 move 事件注入节流：连续帧派发间隔（ms） */
@@ -269,11 +278,7 @@ class GestureAccessibilityService : AccessibilityService() {
                 )
                 .build()
 
-        dispatchGesture(
-            gesture,
-            null,
-            null
-        )
+        dispatch(gesture, "swipe(up=$up)")
 
     }
 
@@ -307,11 +312,7 @@ class GestureAccessibilityService : AccessibilityService() {
                 )
                 .build()
 
-        dispatchGesture(
-            gesture,
-            null,
-            null
-        )
+        dispatch(gesture, "tap($x,$y,${durationMs}ms)")
     }
 
 }
