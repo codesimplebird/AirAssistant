@@ -27,6 +27,7 @@
     <color name="brand_orange">#FF8A2A</color>
     <color name="ripple_gray">#33FFFFFF</color>
     <color name="section_icon_gray">#FF8FA3B8</color>
+    <color name="spinner_popup_bg">#2A2A33</color>
 
     <color name="toolbar_background">#1E1E26</color>
     <color name="bottom_sheet_background">#1E1E26</color>

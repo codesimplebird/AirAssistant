@@ -46,6 +46,7 @@
     <color name="brand_orange">#FF7A00</color>
     <color name="ripple_gray">#338E8E93</color>
     <color name="section_icon_gray">#FF64748B</color>
+    <color name="spinner_popup_bg">#FFFFFF</color>
 
     <!-- 底部面板 -->
     <color name="bottom_sheet_text_color">#DE1C1C1E</color>
