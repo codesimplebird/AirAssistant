@@ -1173,7 +1173,7 @@ class MainActivity : AppCompatActivity() {
             view.findViewById(R.id.seg_fist_longpress),
             { GestureSettings.fistAction },
             { GestureSettings.updateFistAction(it) },
-            {}
+            { refreshActionVisibility() }
         )
         bindDirectionSegment(
             view.findViewById(R.id.seg_palm_up),
@@ -1182,7 +1182,7 @@ class MainActivity : AppCompatActivity() {
             view.findViewById(R.id.seg_palm_longpress),
             { GestureSettings.palmAction },
             { GestureSettings.updatePalmAction(it) },
-            {}
+            { refreshActionVisibility() }
         )
         refreshActionVisibility()
 
