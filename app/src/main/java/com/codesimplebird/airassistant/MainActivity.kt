@@ -80,8 +80,14 @@ class MainActivity : AppCompatActivity() {
         // 加载手势设置（开关 / 滑动间隔）
         GestureSettings.load(applicationContext)
 
+        // 应用界面主题（Light/Dark 走系统夜间模式，Cyber 叠加青色强调）
+        ThemeStyler.applyMode(this, GestureSettings.themeMode)
+
         activityMainBinding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(activityMainBinding.root)
+        if (GestureSettings.themeMode == GestureSettings.THEME_CYBER) {
+            ThemeStyler.applyCyberAccent(activityMainBinding.root)
+        }
         // 工具栏下移避开状态栏（沉浸模式下内容延伸到状态栏后，标题会被系统图标遮挡）
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(
             activityMainBinding.toolbar
@@ -363,6 +369,9 @@ class MainActivity : AppCompatActivity() {
      */
     private fun showSettingsDialog() {
         val view = layoutInflater.inflate(R.layout.dialog_settings, null)
+        if (GestureSettings.themeMode == GestureSettings.THEME_CYBER) {
+            ThemeStyler.applyCyberAccent(view)
+        }
         // 无系统标题/按钮面板：标题与关闭按钮在自定义布局内，
         // 保证弹窗四角大圆角不被系统面板矩形覆盖
         val dialog = MaterialAlertDialogBuilder(this)
@@ -1246,6 +1255,22 @@ class MainActivity : AppCompatActivity() {
                 if (pos == GestureSettings.performanceMode) return
                 GestureSettings.updatePerformanceMode(pos)
                 HandGestureService.onPerformanceModeToggle?.invoke()
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
+        // 界面风格：浅色 / 深色 / 赛博，选择后立即重建页面并持久化
+        val themeSpinner =
+            view.findViewById<androidx.appcompat.widget.AppCompatSpinner>(R.id.spinner_theme)
+        themeSpinner.setSelection(GestureSettings.themeMode)
+        themeSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (pos == GestureSettings.themeMode) return
+                v?.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                GestureSettings.updateThemeMode(pos)
+                dialog.dismiss()
+                recreate()
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}

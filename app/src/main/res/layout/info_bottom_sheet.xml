@@ -95,7 +95,7 @@
                 android:contentDescription="@string/help_desc"
                 android:padding="2dp"
                 android:src="@drawable/ic_help_question"
-                app:tint="#FFB37A" />
+                app:tint="@color/help_tint" />
         </RelativeLayout>
 
         <!-- 手势状态卡：检测到的手势点亮（品牌橙 + 脉冲），其余保持灰 -->
@@ -124,7 +124,7 @@
                     android:contentDescription="@null"
                     android:id="@+id/gesture_status_icon_r"
                     android:src="@drawable/ic_gesture_swipe_right"
-                    app:tint="#B8B8BE" />
+                    app:tint="@color/status_icon_idle" />
 
                 <TextView
                     android:id="@+id/gesture_status_label_r"
@@ -132,7 +132,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="@string/segment_up"
-                    android:textColor="#8E8E93"
+                    android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -150,7 +150,7 @@
                     android:contentDescription="@null"
                     android:id="@+id/gesture_status_icon_l"
                     android:src="@drawable/ic_gesture_swipe_left"
-                    app:tint="#B8B8BE" />
+                    app:tint="@color/status_icon_idle" />
 
                 <TextView
                     android:id="@+id/gesture_status_label_l"
@@ -158,7 +158,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="@string/segment_down"
-                    android:textColor="#8E8E93"
+                    android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -176,7 +176,7 @@
                     android:contentDescription="@null"
                     android:id="@+id/gesture_status_icon_p"
                     android:src="@drawable/ic_gesture_pinch"
-                    app:tint="#B8B8BE" />
+                    app:tint="@color/status_icon_idle" />
 
                 <TextView
                     android:id="@+id/gesture_status_label_p"
@@ -184,7 +184,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="@string/label_pinch"
-                    android:textColor="#8E8E93"
+                    android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -202,7 +202,7 @@
                     android:contentDescription="@null"
                     android:id="@+id/gesture_status_icon_f"
                     android:src="@drawable/ic_gesture_fist"
-                    app:tint="#B8B8BE" />
+                    app:tint="@color/status_icon_idle" />
 
                 <TextView
                     android:id="@+id/gesture_status_label_f"
@@ -210,7 +210,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="@string/label_fist"
-                    android:textColor="#8E8E93"
+                    android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
 
@@ -228,7 +228,7 @@
                     android:contentDescription="@null"
                     android:id="@+id/gesture_status_icon_m"
                     android:src="@drawable/ic_gesture_palm"
-                    app:tint="#B8B8BE" />
+                    app:tint="@color/status_icon_idle" />
 
                 <TextView
                     android:id="@+id/gesture_status_label_m"
@@ -236,7 +236,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="@string/label_palm"
-                    android:textColor="#8E8E93"
+                    android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
@@ -255,6 +255,7 @@
             android:textStyle="bold" />
 
         <LinearLayout
+            android:id="@+id/params_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
@@ -324,7 +325,7 @@
                 android:contentDescription="@string/help_desc"
                 android:padding="2dp"
                 android:src="@drawable/ic_help_question"
-                app:tint="#FFB37A" />
+                app:tint="@color/help_tint" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -391,7 +392,7 @@
                 android:contentDescription="@string/help_desc"
                 android:padding="2dp"
                 android:src="@drawable/ic_help_question"
-                app:tint="#FFB37A" />
+                app:tint="@color/help_tint" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -458,7 +459,7 @@
                 android:contentDescription="@string/help_desc"
                 android:padding="2dp"
                 android:src="@drawable/ic_help_question"
-                app:tint="#FFB37A" />
+                app:tint="@color/help_tint" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -526,7 +527,7 @@
                 android:contentDescription="@string/help_desc"
                 android:padding="2dp"
                 android:src="@drawable/ic_help_question"
-                app:tint="#FFB37A" />
+                app:tint="@color/help_tint" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -592,7 +593,7 @@
                 android:contentDescription="@string/help_desc"
                 android:padding="2dp"
                 android:src="@drawable/ic_help_question"
-                app:tint="#FFB37A" />
+                app:tint="@color/help_tint" />
 
             <androidx.appcompat.widget.AppCompatSpinner
                 android:id="@+id/spinner_delegate"
@@ -660,7 +661,7 @@
                 android:contentDescription="@string/help_desc"
                 android:padding="2dp"
                 android:src="@drawable/ic_help_question"
-                app:tint="#FFB37A" />
+                app:tint="@color/help_tint" />
 
             <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/switch_gesture_enabled"
@@ -701,7 +702,7 @@
                 android:contentDescription="@string/help_desc"
                 android:padding="2dp"
                 android:src="@drawable/ic_help_question"
-                app:tint="#FFB37A" />
+                app:tint="@color/help_tint" />
 
             <androidx.appcompat.widget.SwitchCompat
                 android:id="@+id/switch_camera_preview"
@@ -742,7 +743,7 @@
                 android:contentDescription="@string/help_desc"
                 android:padding="2dp"
                 android:src="@drawable/ic_help_question"
-                app:tint="#FFB37A" />
+                app:tint="@color/help_tint" />
 
             <LinearLayout
                 android:layout_width="wrap_content"

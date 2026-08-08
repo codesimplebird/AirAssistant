@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 深色模式色板（AppCompat 夜间模式自动生效；Cyber 在此基础上叠加青色强调） -->
+<resources>
+    <color name="mp_color_primary">#FF8A2A</color>
+    <color name="mp_color_primary_variant">#FFA726</color>
+    <color name="mp_color_primary_dark">#E65100</color>
+    <color name="mp_color_secondary">#FFC107</color>
+    <color name="mp_color_secondary_variant">#FFB300</color>
+    <color name="mp_color_error">#FF453A</color>
+    <color name="ic_launcher_background">#1E1E26</color>
+
+    <color name="app_background">#101014</color>
+    <color name="surface_card">#1E1E26</color>
+    <color name="surface_soft">#282830</color>
+    <color name="divider">#33333C</color>
+    <color name="text_primary">#F2F2F7</color>
+    <color name="text_section">#A6A6B2</color>
+    <color name="text_secondary">#9A9AA6</color>
+    <color name="text_tertiary">#6E6E7A</color>
+    <color name="text_on_accent">#FFFFFF</color>
+    <color name="dialog_bg">#1A1A22</color>
+    <color name="sub_group">#23232C</color>
+    <color name="help_tint">#FFB37A</color>
+    <color name="status_icon_idle">#55555F</color>
+    <color name="status_card_bg">#332920</color>
+    <color name="status_card_stroke">#4A3A2A</color>
+    <color name="brand_orange">#FF8A2A</color>
+    <color name="ripple_gray">#33FFFFFF</color>
+    <color name="section_icon_gray">#FF8FA3B8</color>
+
+    <color name="toolbar_background">#1E1E26</color>
+    <color name="bottom_sheet_background">#1E1E26</color>
+    <color name="bottom_sheet_text_color">#E6E6EE</color>
+    <color name="icActive">#FFE6E6EE</color>
+    <color name="icFocused">#DDE6E6EE</color>
+    <color name="icPressed">#AAE6E6EE</color>
+
+    <color name="sheet_dark_bg">#1E1E26</color>
+    <color name="sheet_dark_text">#E6E6EE</color>
+    <color name="sheet_dark_accent">#FF8A2A</color>
+    <color name="sheet_dark_hint">#C9C9D4</color>
+
+    <color name="hint_success_bg">#1E3328</color>
+    <color name="hint_cooldown_bg">#3A2D1E</color>
+    <color name="hint_disabled_bg">#282830</color>
+    <color name="hint_error_bg">#3A2024</color>
+
+    <color name="status_ok">#34C759</color>
+    <color name="status_bad">#FF453A</color>
+
+    <color name="brand_orange_start">#FFA726</color>
+    <color name="brand_orange_end">#FF6D00</color>
+    <color name="brand_orange_deep">#FF8A2A</color>
+</resources>

@@ -64,6 +64,10 @@
     <string name="performance_mode_standard">Standard</string>
     <string name="performance_mode_high_response">High response</string>
     <string name="label_language">Language</string>
+    <string name="label_theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_cyber">Cyber</string>
     <string name="language_value_en">English</string>
     <string name="language_value_zh">中文</string>
     <string name="button_accessibility_settings">Accessibility Settings</string>
@@ -185,6 +189,11 @@
     <string-array name="delegate_spinner_titles">
         <item>CPU</item>
         <item>GPU</item>
+    </string-array>
+    <string-array name="theme_entries">
+        <item>@string/theme_light</item>
+        <item>@string/theme_dark</item>
+        <item>@string/theme_cyber</item>
     </string-array>
 
     <string-array name="performance_mode_entries">

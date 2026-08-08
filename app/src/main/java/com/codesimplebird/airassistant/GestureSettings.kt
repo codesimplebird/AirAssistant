@@ -21,6 +21,7 @@ object GestureSettings {
     private const val KEY_HINT_DURATION_MS = "hint_duration_ms"
     private const val KEY_FLOATING_WINDOW = "floating_window"
     private const val KEY_VIBRATION = "vibration"
+    private const val KEY_THEME_MODE = "theme_mode"
     private const val KEY_SWIPE_X_PERCENT = "swipe_x_percent"
     private const val KEY_SWIPE_START_Y_PERCENT = "swipe_start_y_percent"
     private const val KEY_SWIPE_END_Y_PERCENT = "swipe_end_y_percent"
@@ -67,6 +68,10 @@ object GestureSettings {
     const val HINT_DURATION_STEP_MS = 500L
     const val DEFAULT_FLOATING_WINDOW = false
     const val DEFAULT_VIBRATION = false
+    const val THEME_LIGHT = 0
+    const val THEME_DARK = 1
+    const val THEME_CYBER = 2
+    const val DEFAULT_THEME_MODE = THEME_LIGHT
 
     const val PERFORMANCE_AUTO = 0
     const val PERFORMANCE_POWER_SAVING = 1
@@ -188,6 +193,9 @@ object GestureSettings {
     @Volatile
     var vibrationEnabled: Boolean = DEFAULT_VIBRATION
 
+    @Volatile
+    var themeMode: Int = DEFAULT_THEME_MODE
+
     /** 性能模式：自动 / 省电 / 标准 / 高响应 */
     @Volatile
     var performanceMode: Int = DEFAULT_PERFORMANCE_MODE
@@ -301,6 +309,8 @@ object GestureSettings {
         hintDurationMs = prefs.getLong(KEY_HINT_DURATION_MS, DEFAULT_HINT_DURATION_MS)
         floatingWindowEnabled = prefs.getBoolean(KEY_FLOATING_WINDOW, DEFAULT_FLOATING_WINDOW)
         vibrationEnabled = prefs.getBoolean(KEY_VIBRATION, DEFAULT_VIBRATION)
+        themeMode = prefs.getInt(KEY_THEME_MODE, DEFAULT_THEME_MODE)
+            .coerceIn(THEME_LIGHT, THEME_CYBER)
         // 每个手势独立参数：优先读带后缀的新 key；缺失时回退旧版无后缀 key（迁移）
         fun legacyInt(base: String, s: GestureSource, default: Int): Int = when {
             prefs.contains(base + s.suffix) -> prefs.getInt(base + s.suffix, default)
@@ -458,6 +468,11 @@ object GestureSettings {
 
     fun updateVibrationEnabled(enabled: Boolean) {
         vibrationEnabled = enabled
+        save()
+    }
+
+    fun updateThemeMode(mode: Int) {
+        themeMode = mode.coerceIn(THEME_LIGHT, THEME_CYBER)
         save()
     }
 
@@ -632,6 +647,7 @@ object GestureSettings {
             .putLong(KEY_HINT_DURATION_MS, hintDurationMs)
             .putBoolean(KEY_FLOATING_WINDOW, floatingWindowEnabled)
             .putBoolean(KEY_VIBRATION, vibrationEnabled)
+            .putInt(KEY_THEME_MODE, themeMode)
             .putBoolean(KEY_CAMERA_PREVIEW, cameraPreviewEnabled)
             .putBoolean(KEY_RIGHT_WAVE_ENABLED, rightWaveEnabled)
             .putBoolean(KEY_LEFT_WAVE_ENABLED, leftWaveEnabled)

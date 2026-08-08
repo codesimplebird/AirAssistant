@@ -18,19 +18,20 @@
                 android:layout_height="16dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_setting_bell"
-                app:tint="#FF34C759" />
+                app:tint="@color/status_ok" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:text="@string/label_feedback_section"
-                android:textColor="#6B6B73"
+                android:textColor="@color/text_section"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <LinearLayout
+<LinearLayout
+            android:id="@+id/feedback_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
@@ -48,7 +49,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:text="@string/label_show_hint"
-                    android:textColor="#1C1C1E"
+                    android:textColor="@color/text_primary"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textSize="15sp" />
@@ -66,7 +67,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="14dp"
-                android:background="#E5E5EA" />
+                android:background="@color/divider" />
 
             <!-- 閸氬骸褰撮弰鍓с仛閹绘劗銇?-->
             <RelativeLayout
@@ -80,7 +81,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:text="@string/label_hint_background"
-                    android:textColor="#1C1C1E"
+                    android:textColor="@color/text_primary"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textSize="15sp" />
@@ -95,7 +96,7 @@
                     android:contentDescription="@string/help_desc"
                     android:padding="2dp"
                     android:src="@drawable/ic_help_question"
-                    app:tint="#FFB37A" />
+                    app:tint="@color/help_tint" />
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/switch_hint_background"
@@ -110,7 +111,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="14dp"
-                android:background="#E5E5EA" />
+                android:background="@color/divider" />
 
             <!-- 閹绘劗銇氶弮鍫曟毐 -->
             <RelativeLayout
@@ -123,7 +124,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:text="@string/label_hint_duration"
-                    android:textColor="#1C1C1E"
+                    android:textColor="@color/text_primary"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textSize="15sp" />
@@ -182,19 +183,20 @@
                 android:layout_height="16dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_setting_general"
-                app:tint="#FF64748B" />
+                app:tint="@color/section_icon_gray" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:text="@string/label_general_section"
-                android:textColor="#6B6B73"
+                android:textColor="@color/text_section"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <LinearLayout
+<LinearLayout
+            android:id="@+id/general_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
@@ -213,7 +215,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:text="@string/label_floating_window"
-                    android:textColor="#1C1C1E"
+                    android:textColor="@color/text_primary"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textSize="15sp" />
@@ -228,7 +230,7 @@
                     android:contentDescription="@string/help_desc"
                     android:padding="2dp"
                     android:src="@drawable/ic_help_question"
-                    app:tint="#FFB37A" />
+                    app:tint="@color/help_tint" />
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/switch_floating_window"
@@ -243,7 +245,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="14dp"
-                android:background="#E5E5EA" />
+                android:background="@color/divider" />
 
             <!-- 闂囧洤濮╅崣宥夘洯 -->
             <RelativeLayout
@@ -256,7 +258,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:text="@string/label_vibration"
-                    android:textColor="#1C1C1E"
+                    android:textColor="@color/text_primary"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textSize="15sp" />
@@ -274,7 +276,40 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_theme"
+                            android:textColor="@color/text_primary"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <androidx.appcompat.widget.AppCompatSpinner
+                            android:id="@+id/spinner_theme"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:entries="@array/theme_entries"
+                            android:minWidth="132dp"
+                            android:spinnerMode="dropdown"
+                            android:theme="@style/BottomSheetSpinnerItemStyle" />
+                    </RelativeLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
@@ -286,7 +321,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_language"
-                    android:textColor="#1C1C1E"
+                    android:textColor="@color/text_primary"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textSize="15sp" />
@@ -315,7 +350,7 @@
             android:textColor="@android:color/white"
             android:textSize="15sp"
             android:textStyle="bold"
-            app:rippleColor="#338E8E93" />
+            app:rippleColor="@color/ripple_gray" />
 
         <!-- 鐎瑰苯鍙忛柅鈧崙?-->
         <com.google.android.material.button.MaterialButton
@@ -328,7 +363,7 @@
             android:textColor="@android:color/white"
             android:textSize="15sp"
             android:textStyle="bold"
-            app:rippleColor="#338E8E93" />
+            app:rippleColor="@color/ripple_gray" />
 
         <!-- 后台保活：电池优化白名单 + MIUI 自启动引导 -->
         <LinearLayout
@@ -345,19 +380,20 @@
                 android:layout_height="16dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_setting_battery"
-                app:tint="#FF34C759" />
+                app:tint="@color/status_ok" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:text="@string/label_background_keep"
-                android:textColor="#6B6B73"
+                android:textColor="@color/text_section"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <LinearLayout
+<LinearLayout
+            android:id="@+id/keep_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
@@ -421,7 +457,8 @@
         </LinearLayout>
 
         <!-- 诊断信息 -->
-        <LinearLayout
+<LinearLayout
+            android:id="@+id/diag_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"

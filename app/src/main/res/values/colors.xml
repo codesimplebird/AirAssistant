@@ -33,9 +33,19 @@
     <color name="surface_soft">#F2F2F7</color>
     <color name="divider">#E5E5EA</color>
     <color name="text_primary">#1C1C1E</color>
+    <color name="text_section">#6B6B73</color>
     <color name="text_secondary">#8E8E93</color>
     <color name="text_tertiary">#C7C7CC</color>
     <color name="text_on_accent">#FFFFFF</color>
+    <color name="dialog_bg">#F0F0F5</color>
+    <color name="sub_group">#E9E9F0</color>
+    <color name="help_tint">#FFB37A</color>
+    <color name="status_icon_idle">#B8B8BE</color>
+    <color name="status_card_bg">#FFF7EE</color>
+    <color name="status_card_stroke">#FBE3C8</color>
+    <color name="brand_orange">#FF7A00</color>
+    <color name="ripple_gray">#338E8E93</color>
+    <color name="section_icon_gray">#FF64748B</color>
 
     <!-- 底部面板 -->
     <color name="bottom_sheet_text_color">#DE1C1C1E</color>

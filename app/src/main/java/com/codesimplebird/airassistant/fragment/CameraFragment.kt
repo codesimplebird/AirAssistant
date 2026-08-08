@@ -62,6 +62,7 @@ import com.codesimplebird.airassistant.LandmarkerManager
 import com.codesimplebird.airassistant.MainActivity
 import com.codesimplebird.airassistant.MainViewModel
 import com.codesimplebird.airassistant.R
+import com.codesimplebird.airassistant.ThemeStyler
 import com.codesimplebird.airassistant.WaveDetector
 import com.codesimplebird.airassistant.databinding.FragmentCameraBinding
 import com.google.mediapipe.tasks.vision.core.RunningMode
@@ -258,7 +259,7 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         view?.post {
             val icon = view?.findViewById<ImageView>(ids.first) ?: return@post
             val label = view?.findViewById<TextView>(ids.second) ?: return@post
-            val orange = ContextCompat.getColor(requireContext(), R.color.sheet_dark_accent)
+            val orange = ThemeStyler.highlightColor(GestureSettings.themeMode)
             val gray = ContextCompat.getColor(requireContext(), R.color.text_secondary)
             statusResetTasks[ids.first]?.let(statusResetHandler::removeCallbacks)
             icon.animate().cancel()
@@ -292,6 +293,11 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
     @SuppressLint("MissingPermission")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        if (GestureSettings.themeMode == GestureSettings.THEME_CYBER) {
+            ThemeStyler.applyCyberAccent(fragmentCameraBinding.bottomSheetLayout.root)
+            ThemeStyler.applyCyberAccent(fragmentCameraBinding.cameraOffPlaceholder)
+        }
 
         // Wait for the views to be properly laid out
         fragmentCameraBinding.viewFinder.post {

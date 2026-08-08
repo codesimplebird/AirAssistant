@@ -27,7 +27,7 @@
                 android:layout_centerVertical="true"
                 android:layout_marginStart="4dp"
                 android:text="@string/settings_dialog_title"
-                android:textColor="#1C1C1E"
+                android:textColor="@color/text_primary"
                 android:textSize="17sp"
                 android:textStyle="bold" />
             <TextView
@@ -71,14 +71,14 @@
                 android:layout_height="16dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_brand_hand"
-                app:tint="#FFFF7A00" />
+                app:tint="@color/brand_orange" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:text="@string/label_gesture_action_section"
-                android:textColor="#6B6B73"
+                android:textColor="@color/text_section"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -109,7 +109,7 @@
                     android:layout_marginStart="14dp"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_brand_hand"
-                    app:tint="#FFFF7A00" />
+                    app:tint="@color/brand_orange" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -118,7 +118,7 @@
                     android:layout_toEndOf="@id/icon_gesture_actions"
                     android:layout_marginStart="8dp"
                     android:text="@string/label_gesture_actions_summary"
-                    android:textColor="#1C1C1E"
+                    android:textColor="@color/text_primary"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -158,7 +158,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:text="@string/label_right_wave"
-                    android:textColor="#1C1C1E"
+                    android:textColor="@color/text_primary"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textSize="15sp" />
@@ -173,7 +173,7 @@
                     android:contentDescription="@string/help_desc"
                     android:padding="2dp"
                     android:src="@drawable/ic_help_question"
-                    app:tint="#FFB37A" />
+                    app:tint="@color/help_tint" />
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/switch_right_wave"
@@ -209,7 +209,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:text="@string/label_right_action"
-                    android:textColor="#6B6B73"
+                    android:textColor="@color/text_section"
                     android:textSize="13sp" />
 
                 <LinearLayout
@@ -273,7 +273,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="14dp"
-                android:background="#E5E5EA" />
+                android:background="@color/divider" />
 
             <!-- 右挥参数折叠标题 -->
             <RelativeLayout
@@ -288,7 +288,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:text="@string/label_params"
-                    android:textColor="#6B6B73"
+                    android:textColor="@color/text_section"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -320,7 +320,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_swipe_x"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -368,7 +368,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_swipe_start_y_r"
@@ -381,7 +381,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_swipe_start"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -429,7 +429,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_swipe_end_y_r"
@@ -442,7 +442,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_swipe_end"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -490,7 +490,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_swipe_duration_r"
@@ -503,7 +503,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_swipe_speed"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -551,7 +551,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_unit_r"
@@ -564,7 +564,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_position_unit"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -586,7 +586,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_click_x_r"
@@ -599,7 +599,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_click_x"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -647,7 +647,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_click_y_r"
@@ -660,7 +660,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_click_y"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -708,7 +708,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_longpress_x_r"
@@ -721,7 +721,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_longpress_x"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -769,7 +769,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_longpress_y_r"
@@ -782,7 +782,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_longpress_y"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -830,7 +830,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_longpress_duration_r"
@@ -843,7 +843,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_longpress_duration"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -893,7 +893,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="14dp"
-                android:background="#E5E5EA" />
+                android:background="@color/divider" />
 
             <!-- 左挥手势开关 -->
             <RelativeLayout
@@ -907,7 +907,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:text="@string/label_left_wave"
-                    android:textColor="#1C1C1E"
+                    android:textColor="@color/text_primary"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textSize="15sp" />
@@ -922,7 +922,7 @@
                     android:contentDescription="@string/help_desc"
                     android:padding="2dp"
                     android:src="@drawable/ic_help_question"
-                    app:tint="#FFB37A" />
+                    app:tint="@color/help_tint" />
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/switch_left_wave"
@@ -957,7 +957,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:text="@string/label_left_action"
-                    android:textColor="#6B6B73"
+                    android:textColor="@color/text_section"
                     android:textSize="13sp" />
 
                 <LinearLayout
@@ -1021,7 +1021,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="14dp"
-                android:background="#E5E5EA" />
+                android:background="@color/divider" />
 
             <!-- 左挥参数折叠标题 -->
             <RelativeLayout
@@ -1036,7 +1036,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:text="@string/label_params"
-                    android:textColor="#6B6B73"
+                    android:textColor="@color/text_section"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -1068,7 +1068,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_swipe_x"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -1116,7 +1116,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_swipe_start_y_l"
@@ -1129,7 +1129,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_swipe_start"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -1177,7 +1177,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_swipe_end_y_l"
@@ -1190,7 +1190,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_swipe_end"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -1238,7 +1238,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_swipe_duration_l"
@@ -1251,7 +1251,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_swipe_speed"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -1299,7 +1299,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_unit_l"
@@ -1312,7 +1312,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_position_unit"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -1334,7 +1334,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_click_x_l"
@@ -1347,7 +1347,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_click_x"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -1395,7 +1395,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_click_y_l"
@@ -1408,7 +1408,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_click_y"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -1456,7 +1456,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_longpress_x_l"
@@ -1469,7 +1469,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_longpress_x"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -1517,7 +1517,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_longpress_y_l"
@@ -1530,7 +1530,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_longpress_y"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -1578,7 +1578,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <RelativeLayout
                     android:id="@+id/row_longpress_duration_l"
@@ -1591,7 +1591,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_longpress_duration"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="15sp" />
@@ -1640,7 +1640,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="14dp"
-                android:background="#E5E5EA" />
+                android:background="@color/divider" />
 
             <!-- Pinch gesture: release after pinching to click -->
             <RelativeLayout
@@ -1654,7 +1654,7 @@
                     android:layout_centerVertical="true"
                     android:layout_marginStart="4dp"
                     android:text="@string/label_pinch"
-                    android:textColor="#1C1C1E"
+                    android:textColor="@color/text_primary"
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textSize="15sp" />
@@ -1669,7 +1669,7 @@
                     android:contentDescription="@string/help_desc"
                     android:padding="2dp"
                     android:src="@drawable/ic_help_question"
-                    app:tint="#FFB37A" />
+                    app:tint="@color/help_tint" />
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/switch_pinch"
@@ -1684,7 +1684,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="14dp"
-                android:background="#E5E5EA" />
+                android:background="@color/divider" />
 
             <!-- 捏合手势下的操作+参数（灰底次级区，未开启时隐藏） -->
             <LinearLayout
@@ -1710,7 +1710,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_pinch_action"
-                        android:textColor="#6B6B73"
+                        android:textColor="@color/text_section"
                         android:textSize="13sp" />
 
                     <LinearLayout
@@ -1784,7 +1784,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="14dp"
-                    android:background="#E5E5EA" />
+                    android:background="@color/divider" />
 
                 <!-- 捏合参数折叠标题 -->
                 <RelativeLayout
@@ -1799,7 +1799,7 @@
                         android:layout_centerVertical="true"
                         android:layout_marginStart="4dp"
                         android:text="@string/label_params"
-                        android:textColor="#6B6B73"
+                        android:textColor="@color/text_section"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -1831,7 +1831,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_swipe_x"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -1879,7 +1879,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:id="@+id/row_swipe_start_y_p"
@@ -1892,7 +1892,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_swipe_start"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -1940,7 +1940,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:id="@+id/row_swipe_end_y_p"
@@ -1953,7 +1953,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_swipe_end"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2001,7 +2001,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:id="@+id/row_swipe_duration_p"
@@ -2014,7 +2014,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_swipe_speed"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2062,7 +2062,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:id="@+id/row_unit_p"
@@ -2075,7 +2075,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_position_unit"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2097,7 +2097,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:id="@+id/row_click_x_p"
@@ -2110,7 +2110,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_click_x"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2158,7 +2158,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:id="@+id/row_click_y_p"
@@ -2171,7 +2171,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_click_y"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2219,7 +2219,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:id="@+id/row_longpress_x_p"
@@ -2232,7 +2232,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_longpress_x"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2280,7 +2280,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:id="@+id/row_longpress_y_p"
@@ -2293,7 +2293,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_longpress_y"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2341,7 +2341,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:id="@+id/row_longpress_duration_p"
@@ -2354,7 +2354,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_longpress_duration"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2445,7 +2445,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/label_advanced_settings"
-                        android:textColor="#1C1C1E"
+                        android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -2454,7 +2454,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:text="@string/label_advanced_settings_summary"
-                        android:textColor="#6B6B73"
+                        android:textColor="@color/text_section"
                         android:textSize="12sp" />
                 </LinearLayout>
 
@@ -2497,7 +2497,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:text="@string/label_detection_thresholds_section"
-                        android:textColor="#6B6B73"
+                        android:textColor="@color/text_section"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -2519,7 +2519,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_wave_displacement"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2534,7 +2534,7 @@
                             android:contentDescription="@string/help_desc"
                             android:padding="2dp"
                             android:src="@drawable/ic_help_question"
-                            app:tint="#FFB37A" />
+                            app:tint="@color/help_tint" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -2578,7 +2578,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
@@ -2591,7 +2591,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_wave_speed"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2606,7 +2606,7 @@
                             android:contentDescription="@string/help_desc"
                             android:padding="2dp"
                             android:src="@drawable/ic_help_question"
-                            app:tint="#FFB37A" />
+                            app:tint="@color/help_tint" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -2650,7 +2650,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
@@ -2663,7 +2663,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_pinch_threshold"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2678,7 +2678,7 @@
                             android:contentDescription="@string/help_desc"
                             android:padding="2dp"
                             android:src="@drawable/ic_help_question"
-                            app:tint="#FFB37A" />
+                            app:tint="@color/help_tint" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -2724,7 +2724,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
 
                     <RelativeLayout
@@ -2738,7 +2738,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_fist_sensitivity"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2753,7 +2753,7 @@
                             android:contentDescription="@string/help_desc"
                             android:padding="2dp"
                             android:src="@drawable/ic_help_question"
-                            app:tint="#FFB37A" />
+                            app:tint="@color/help_tint" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -2797,7 +2797,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
@@ -2810,7 +2810,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_palm_sensitivity"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2825,7 +2825,7 @@
                             android:contentDescription="@string/help_desc"
                             android:padding="2dp"
                             android:src="@drawable/ic_help_question"
-                            app:tint="#FFB37A" />
+                            app:tint="@color/help_tint" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -2869,7 +2869,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
 
                     <RelativeLayout
@@ -2883,7 +2883,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_performance_mode"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2898,7 +2898,7 @@
                             android:contentDescription="@string/help_desc"
                             android:padding="2dp"
                             android:src="@drawable/ic_help_question"
-                            app:tint="#FFB37A" />
+                            app:tint="@color/help_tint" />
 
                         <androidx.appcompat.widget.AppCompatSpinner
                             android:id="@+id/spinner_performance_mode"
@@ -2916,7 +2916,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="14dp"
-                        android:background="#E5E5EA" />
+                        android:background="@color/divider" />
 
                     <RelativeLayout
                         android:layout_width="match_parent"
@@ -2929,7 +2929,7 @@
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
                             android:text="@string/label_swipe_interval"
-                            android:textColor="#1C1C1E"
+                            android:textColor="@color/text_primary"
                             android:maxLines="1"
                             android:ellipsize="end"
                             android:textSize="15sp" />
@@ -2944,7 +2944,7 @@
                             android:contentDescription="@string/help_desc"
                             android:padding="2dp"
                             android:src="@drawable/ic_help_question"
-                            app:tint="#FFB37A" />
+                            app:tint="@color/help_tint" />
 
                         <LinearLayout
                             android:layout_width="wrap_content"
