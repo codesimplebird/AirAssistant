@@ -20,6 +20,7 @@
     <string name="label_gesture_enabled">Gesture</string>
     <string name="label_swipe_interval">Anti-Backswipe Interval</string>
     <string name="label_section_params">Real-Time Parameters</string>
+    <string name="label_section_gesture_status">Gesture Status</string>
     <string name="label_section_gesture">Gesture Control</string>
     <string name="segment_up">Up</string>
     <string name="segment_down">Down</string>

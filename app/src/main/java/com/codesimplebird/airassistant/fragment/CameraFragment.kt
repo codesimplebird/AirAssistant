@@ -20,6 +20,8 @@ import android.content.res.Configuration
 import android.content.Intent
 import android.graphics.Outline
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.util.Size
@@ -30,7 +32,11 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.ViewOutlineProvider
 import android.widget.AdapterView
+import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.ContextCompat
+import android.view.animation.OvershootInterpolator
 import androidx.camera.core.Preview
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -40,7 +46,7 @@ import androidx.camera.core.AspectRatio
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
-import androidx.core.content.ContextCompat
+
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
@@ -186,6 +192,16 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         effective: Boolean,
         reason: String
     ) {
+        // 手势状态卡点亮（独立于提示开关）
+        if (effective && direction != WaveDetector.Direction.NONE) {
+            pulseGestureStatus(
+                if (direction == WaveDetector.Direction.RIGHT) {
+                    R.id.gesture_status_icon_r to R.id.gesture_status_label_r
+                } else {
+                    R.id.gesture_status_icon_l to R.id.gesture_status_label_l
+                }
+            )
+        }
         if (!GestureSettings.showHint) return
         val host = activity as? MainActivity ?: return
         host.runOnUiThread {
@@ -197,6 +213,9 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
     }
 
     override fun onPinchDetected(effective: Boolean, reason: String) {
+        if (effective) {
+            pulseGestureStatus(R.id.gesture_status_icon_p to R.id.gesture_status_label_p)
+        }
         if (!GestureSettings.showHint) return
         val host = activity as? MainActivity ?: return
         host.runOnUiThread {
@@ -210,6 +229,15 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         effective: Boolean,
         reason: String
     ) {
+        if (effective) {
+            pulseGestureStatus(
+                if (gesture == HandLandmarkerHelper.StaticGesture.FIST) {
+                    R.id.gesture_status_icon_f to R.id.gesture_status_label_f
+                } else {
+                    R.id.gesture_status_icon_m to R.id.gesture_status_label_m
+                }
+            )
+        }
         if (!GestureSettings.showHint) return
         val host = activity as? MainActivity ?: return
         host.runOnUiThread {
@@ -220,6 +248,34 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
             }
             val text = GestureFeedbackText.buildStatic(host, gesture, action, effective, reason)
             host.showGestureFeedback(effective, text, reason)
+        }
+    }
+
+    private val statusResetHandler = Handler(Looper.getMainLooper())
+    private val statusResetTasks = HashMap<Int, Runnable>()
+
+    /** 手势状态卡点亮：图标/文字品牌橙 + 缩放脉冲，1.6s 后恢复灰色（连续触发重置计时） */
+    private fun pulseGestureStatus(ids: Pair<Int, Int>) {
+        view?.post {
+            val icon = view?.findViewById<ImageView>(ids.first) ?: return@post
+            val label = view?.findViewById<TextView>(ids.second) ?: return@post
+            val orange = ContextCompat.getColor(requireContext(), R.color.sheet_dark_accent)
+            val gray = ContextCompat.getColor(requireContext(), R.color.text_secondary)
+            statusResetTasks[ids.first]?.let(statusResetHandler::removeCallbacks)
+            icon.animate().cancel()
+            icon.alpha = 1f
+            icon.setColorFilter(orange)
+            label.setTextColor(orange)
+            icon.animate().scaleX(0.7f).scaleY(0.7f).setDuration(100L).withEndAction {
+                icon.animate().scaleX(1f).scaleY(1f)
+                    .setDuration(220L).setInterpolator(OvershootInterpolator(2f)).start()
+            }.start()
+            val reset = Runnable {
+                icon.clearColorFilter()
+                label.setTextColor(gray)
+            }
+            statusResetTasks[ids.first] = reset
+            statusResetHandler.postDelayed(reset, 1600L)
         }
     }
 

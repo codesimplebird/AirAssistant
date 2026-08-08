@@ -20,6 +20,7 @@
     <string name="label_gesture_enabled">手势识别</string>
     <string name="label_swipe_interval">防回滑间隔</string>
     <string name="label_section_params">实时参数</string>
+    <string name="label_section_gesture_status">手势状态</string>
     <string name="label_section_gesture">手势控制</string>
     <string name="segment_up">上滑</string>
     <string name="segment_down">下滑</string>

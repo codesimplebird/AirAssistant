@@ -66,6 +66,162 @@
                 android:src="@drawable/ic_chevron" />
         </RelativeLayout>
 
+        <!-- iOS 风格分组标题：手势状态 -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="2dp"
+            android:letterSpacing="0.06"
+            android:text="@string/label_section_gesture_status"
+            android:textColor="@color/sheet_dark_hint"
+            android:textSize="@dimen/sheet_section_text_size"
+            android:textStyle="bold" />
+
+        <!-- 手势状态卡：检测到的手势点亮（品牌橙 + 脉冲），其余保持灰 -->
+        <LinearLayout
+            android:id="@+id/gesture_status_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_card_sheet_gesture"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
+
+            <LinearLayout
+                android:id="@+id/gesture_status_r"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:id="@+id/gesture_status_icon_r"
+                    android:src="@drawable/ic_gesture_swipe_right"
+                    app:tint="#B8B8BE" />
+
+                <TextView
+                    android:id="@+id/gesture_status_label_r"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/segment_up"
+                    android:textColor="#8E8E93"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/gesture_status_l"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:id="@+id/gesture_status_icon_l"
+                    android:src="@drawable/ic_gesture_swipe_left"
+                    app:tint="#B8B8BE" />
+
+                <TextView
+                    android:id="@+id/gesture_status_label_l"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/segment_down"
+                    android:textColor="#8E8E93"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/gesture_status_p"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:id="@+id/gesture_status_icon_p"
+                    android:src="@drawable/ic_gesture_pinch"
+                    app:tint="#B8B8BE" />
+
+                <TextView
+                    android:id="@+id/gesture_status_label_p"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/label_pinch"
+                    android:textColor="#8E8E93"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/gesture_status_f"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:id="@+id/gesture_status_icon_f"
+                    android:src="@drawable/ic_gesture_fist"
+                    app:tint="#B8B8BE" />
+
+                <TextView
+                    android:id="@+id/gesture_status_label_f"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/label_fist"
+                    android:textColor="#8E8E93"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/gesture_status_m"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:contentDescription="@null"
+                    android:id="@+id/gesture_status_icon_m"
+                    android:src="@drawable/ic_gesture_palm"
+                    app:tint="#B8B8BE" />
+
+                <TextView
+                    android:id="@+id/gesture_status_label_m"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/label_palm"
+                    android:textColor="#8E8E93"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- iOS 风格分组标题：实时参数 -->
         <TextView
             android:layout_width="wrap_content"
