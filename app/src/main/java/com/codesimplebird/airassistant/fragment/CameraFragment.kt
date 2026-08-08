@@ -180,6 +180,9 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
 
     override fun onDestroyView() {
         _fragmentCameraBinding = null
+        // 清理手势状态卡延时恢复任务，避免销毁后操作已 detach 的视图
+        statusResetHandler.removeCallbacksAndMessages(null)
+        statusResetTasks.clear()
         super.onDestroyView()
     }
 
