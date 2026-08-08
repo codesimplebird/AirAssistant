@@ -31,7 +31,7 @@ class GestureAccessibilityService : AccessibilityService() {
 
         fun isConnected(): Boolean = instance != null
 
-        fun swipeUp() {
+        fun swipeUp(source: GestureSource) {
             if (!GestureSettings.actionEnabled) return
             // 用局部引用，避免检查后、调用前 instance 被 onDestroy 置空
             val svc = instance
@@ -40,10 +40,10 @@ class GestureAccessibilityService : AccessibilityService() {
                 return
             }
             Log.d(TAG, "Executing swipeUp")
-            svc.dispatchSwipe(true)
+            svc.dispatchSwipe(source, true)
         }
 
-        fun swipeDown() {
+        fun swipeDown(source: GestureSource) {
             if (!GestureSettings.actionEnabled) return
             val svc = instance
             if (svc == null) {
@@ -51,11 +51,11 @@ class GestureAccessibilityService : AccessibilityService() {
                 return
             }
             Log.d(TAG, "Executing swipeDown")
-            svc.dispatchSwipe(false)
+            svc.dispatchSwipe(source, false)
         }
 
         /** 单击（手势触发点击操作） */
-        fun click() {
+        fun click(source: GestureSource) {
             if (!GestureSettings.actionEnabled) return
             val svc = instance
             if (svc == null) {
@@ -63,11 +63,11 @@ class GestureAccessibilityService : AccessibilityService() {
                 return
             }
             Log.d(TAG, "Executing click")
-            svc.dispatchTap(120)
+            svc.dispatchTap(source, 120)
         }
 
         /** 长按（手势触发长按操作） */
-        fun longPress() {
+        fun longPress(source: GestureSource) {
             if (!GestureSettings.actionEnabled) return
             val svc = instance
             if (svc == null) {
@@ -75,7 +75,7 @@ class GestureAccessibilityService : AccessibilityService() {
                 return
             }
             Log.d(TAG, "Executing longPress")
-            svc.dispatchLongPress()
+            svc.dispatchLongPress(source)
         }
 
         /** 拖动开始：在指定像素坐标按下 */
@@ -116,22 +116,23 @@ class GestureAccessibilityService : AccessibilityService() {
     }
 
     /** 由推理线程调用；内部切主线程执行实际手势 */
-    private fun dispatchSwipe(up: Boolean) {
-        mainHandler.post { performSwipe(up) }
+    private fun dispatchSwipe(source: GestureSource, up: Boolean) {
+        mainHandler.post { performSwipe(source, up) }
     }
 
     /** 由推理线程调用；内部切主线程执行点击 */
-    private fun dispatchTap(durationMs: Long) {
-        mainHandler.post { performTap(durationMs) }
+    private fun dispatchTap(source: GestureSource, durationMs: Long) {
+        mainHandler.post { performTap(source, durationMs) }
     }
 
-    /** 由推理线程调用；内部切主线程执行长按（长按位置/时长可配置） */
-    private fun dispatchLongPress() {
+    /** 由推理线程调用；内部切主线程执行长按（长按位置/时长按手势来源独立配置） */
+    private fun dispatchLongPress(source: GestureSource) {
         mainHandler.post {
             performTapAt(
-                GestureSettings.longPressXPx.toFloat(),
-                GestureSettings.longPressYPx.toFloat(),
-                GestureSettings.longPressDurationMs
+                source,
+                GestureSettings.longPressXPx(source).toFloat(),
+                GestureSettings.longPressYPx(source).toFloat(),
+                GestureSettings.longPressDurationMs(source)
             )
         }
     }
@@ -235,14 +236,15 @@ class GestureAccessibilityService : AccessibilityService() {
      * 按实际屏幕尺寸换算，适配不同分辨率与横竖屏。
      */
     private fun performSwipe(
+        source: GestureSource,
         up: Boolean
     ) {
 
         val metrics = resources.displayMetrics
-        val x = metrics.widthPixels * GestureSettings.swipeXPercent / 100f
-        val yStart = metrics.heightPixels * GestureSettings.swipeStartYPercent / 100f
-        val yEnd = metrics.heightPixels * GestureSettings.swipeEndYPercent / 100f
-        val duration = GestureSettings.swipeDurationMs
+        val x = metrics.widthPixels * GestureSettings.swipeXPercent(source) / 100f
+        val yStart = metrics.heightPixels * GestureSettings.swipeStartYPercent(source) / 100f
+        val yEnd = metrics.heightPixels * GestureSettings.swipeEndYPercent(source) / 100f
+        val duration = GestureSettings.swipeDurationMs(source)
 
         val path = Path()
 
@@ -278,10 +280,11 @@ class GestureAccessibilityService : AccessibilityService() {
     /**
      * 屏幕点击：保持按压 durationMs，位置取自点击 X/Y 配置（像素）。
      */
-    private fun performTap(durationMs: Long) {
+    private fun performTap(source: GestureSource, durationMs: Long) {
         performTapAt(
-            GestureSettings.clickXPx.toFloat(),
-            GestureSettings.clickYPx.toFloat(),
+            source,
+            GestureSettings.clickXPx(source).toFloat(),
+            GestureSettings.clickYPx(source).toFloat(),
             durationMs
         )
     }
@@ -289,7 +292,7 @@ class GestureAccessibilityService : AccessibilityService() {
     /**
      * 在指定像素坐标执行点击/长按。
      */
-    private fun performTapAt(x: Float, y: Float, durationMs: Long) {
+    private fun performTapAt(source: GestureSource, x: Float, y: Float, durationMs: Long) {
         val path = Path()
         path.moveTo(x, y)
 

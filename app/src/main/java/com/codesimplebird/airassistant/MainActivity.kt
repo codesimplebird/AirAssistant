@@ -391,6 +391,10 @@ class MainActivity : AppCompatActivity() {
         fun idOf(name: String, s: String = ""): Int =
             view.resources.getIdentifier(name + s, "id", view.context.packageName)
 
+        // 后缀 → 手势来源（每套参数区对应独立配置；suffix 形如 "_r"）
+        fun sourceOf(suffix: String): GestureSource =
+            GestureSource.values().first { it.suffix == suffix }
+
         fun refreshThresholdValues() {
             view.findViewById<TextView>(R.id.wave_distance_value).text =
                 String.format(Locale.US, "%.2f", GestureSettings.waveMinDistance)
@@ -405,15 +409,16 @@ class MainActivity : AppCompatActivity() {
         }
 
         fun refresh() {
-            listOf("_r", "_l", "_p").forEach { s ->
+            listOf("_r", "_l", "_p", "_f", "_m").forEach { s ->
+                val src = sourceOf(s)
                 view.findViewById<TextView>(idOf("swipe_x_value", s)).text =
-                    String.format(Locale.US, "%d%%", GestureSettings.swipeXPercent)
+                    String.format(Locale.US, "%d%%", GestureSettings.swipeXPercent(src))
                 view.findViewById<TextView>(idOf("swipe_start_y_value", s)).text =
-                    String.format(Locale.US, "%d%%", GestureSettings.swipeStartYPercent)
+                    String.format(Locale.US, "%d%%", GestureSettings.swipeStartYPercent(src))
                 view.findViewById<TextView>(idOf("swipe_end_y_value", s)).text =
-                    String.format(Locale.US, "%d%%", GestureSettings.swipeEndYPercent)
+                    String.format(Locale.US, "%d%%", GestureSettings.swipeEndYPercent(src))
                 view.findViewById<TextView>(idOf("swipe_duration_value", s)).text =
-                    String.format(Locale.US, "%dms", GestureSettings.swipeDurationMs)
+                    String.format(Locale.US, "%dms", GestureSettings.swipeDurationMs(src))
             }
             view.findViewById<TextView>(R.id.hint_duration_value).text =
                 String.format(Locale.US, "%.1fs", GestureSettings.hintDurationMs / 1000f)
@@ -499,18 +504,19 @@ class MainActivity : AppCompatActivity() {
             exportLogs()
         }
 
-        // ── 滑动设置（右挥/左挥/捏合参数区内各一套，共用同一份配置） ──
-        listOf("_r", "_l", "_p").forEach { s ->
+        // ── 滑动设置（右挥/左挥/捏合/握拳/张掌参数区内各一套，各自独立配置） ──
+        listOf("_r", "_l", "_p", "_f", "_m").forEach { s ->
+            val src = sourceOf(s)
             bindStepper(
                 idOf("swipe_x_minus", s), idOf("swipe_x_plus", s), idOf("swipe_x_value", s),
                 {
                     GestureSettings.updateSwipeXPercent(
-                        GestureSettings.swipeXPercent - GestureSettings.SWIPE_POSITION_STEP
+                        src, GestureSettings.swipeXPercent(src) - GestureSettings.SWIPE_POSITION_STEP
                     )
                 },
                 {
                     GestureSettings.updateSwipeXPercent(
-                        GestureSettings.swipeXPercent + GestureSettings.SWIPE_POSITION_STEP
+                        src, GestureSettings.swipeXPercent(src) + GestureSettings.SWIPE_POSITION_STEP
                     )
                 }
             )
@@ -518,12 +524,12 @@ class MainActivity : AppCompatActivity() {
                 idOf("swipe_start_y_minus", s), idOf("swipe_start_y_plus", s), idOf("swipe_start_y_value", s),
                 {
                     GestureSettings.updateSwipeStartYPercent(
-                        GestureSettings.swipeStartYPercent - GestureSettings.SWIPE_POSITION_STEP
+                        src, GestureSettings.swipeStartYPercent(src) - GestureSettings.SWIPE_POSITION_STEP
                     )
                 },
                 {
                     GestureSettings.updateSwipeStartYPercent(
-                        GestureSettings.swipeStartYPercent + GestureSettings.SWIPE_POSITION_STEP
+                        src, GestureSettings.swipeStartYPercent(src) + GestureSettings.SWIPE_POSITION_STEP
                     )
                 }
             )
@@ -531,12 +537,12 @@ class MainActivity : AppCompatActivity() {
                 idOf("swipe_end_y_minus", s), idOf("swipe_end_y_plus", s), idOf("swipe_end_y_value", s),
                 {
                     GestureSettings.updateSwipeEndYPercent(
-                        GestureSettings.swipeEndYPercent - GestureSettings.SWIPE_POSITION_STEP
+                        src, GestureSettings.swipeEndYPercent(src) - GestureSettings.SWIPE_POSITION_STEP
                     )
                 },
                 {
                     GestureSettings.updateSwipeEndYPercent(
-                        GestureSettings.swipeEndYPercent + GestureSettings.SWIPE_POSITION_STEP
+                        src, GestureSettings.swipeEndYPercent(src) + GestureSettings.SWIPE_POSITION_STEP
                     )
                 }
             )
@@ -544,12 +550,12 @@ class MainActivity : AppCompatActivity() {
                 idOf("swipe_duration_minus", s), idOf("swipe_duration_plus", s), idOf("swipe_duration_value", s),
                 {
                     GestureSettings.updateSwipeDurationMs(
-                        GestureSettings.swipeDurationMs - GestureSettings.SWIPE_DURATION_STEP_MS
+                        src, GestureSettings.swipeDurationMs(src) - GestureSettings.SWIPE_DURATION_STEP_MS
                     )
                 },
                 {
                     GestureSettings.updateSwipeDurationMs(
-                        GestureSettings.swipeDurationMs + GestureSettings.SWIPE_DURATION_STEP_MS
+                        src, GestureSettings.swipeDurationMs(src) + GestureSettings.SWIPE_DURATION_STEP_MS
                     )
                 }
             )
@@ -723,35 +729,37 @@ class MainActivity : AppCompatActivity() {
         view.findViewById<SwitchCompat>(R.id.switch_left_wave).isChecked =
             GestureSettings.leftWaveEnabled
 
-        // 点击/长按位置与时长设置（位置支持百分比/像素单位，内部按像素存储；两套 UI 共用同一配置）
+        // 点击/长按位置与时长设置（位置支持百分比/像素单位，内部按像素存储；每个手势独立一套）
         fun refreshPositionValues() {
             val w = GestureSettings.screenWidthPx()
             val h = GestureSettings.screenHeightPx()
-            listOf("_r", "_l", "_p").forEach { s ->
+            listOf("_r", "_l", "_p", "_f", "_m").forEach { s ->
+                val src = sourceOf(s)
                 view.findViewById<TextView>(idOf("click_x_value", s)).text =
-                    GestureSettings.displayValue(GestureSettings.clickXPx, w)
+                    GestureSettings.displayValue(src, GestureSettings.clickXPx(src), w)
                 view.findViewById<TextView>(idOf("click_y_value", s)).text =
-                    GestureSettings.displayValue(GestureSettings.clickYPx, h)
+                    GestureSettings.displayValue(src, GestureSettings.clickYPx(src), h)
                 view.findViewById<TextView>(idOf("longpress_x_value", s)).text =
-                    GestureSettings.displayValue(GestureSettings.longPressXPx, w)
+                    GestureSettings.displayValue(src, GestureSettings.longPressXPx(src), w)
                 view.findViewById<TextView>(idOf("longpress_y_value", s)).text =
-                    GestureSettings.displayValue(GestureSettings.longPressYPx, h)
+                    GestureSettings.displayValue(src, GestureSettings.longPressYPx(src), h)
                 view.findViewById<TextView>(idOf("longpress_duration_value", s)).text =
-                    String.format(Locale.US, "%dms", GestureSettings.longPressDurationMs)
+                    String.format(Locale.US, "%dms", GestureSettings.longPressDurationMs(src))
             }
         }
-        listOf("_r", "_l", "_p").forEach { s ->
+        listOf("_r", "_l", "_p", "_f", "_m").forEach { s ->
+            val src = sourceOf(s)
             bindStepper(
                 idOf("click_x_minus", s), idOf("click_x_plus", s), idOf("click_x_value", s),
                 {
                     GestureSettings.updateClickXPx(
-                        GestureSettings.stepPosition(GestureSettings.clickXPx, GestureSettings.screenWidthPx(), -1)
+                        src, GestureSettings.stepPosition(src, GestureSettings.clickXPx(src), GestureSettings.screenWidthPx(), -1)
                     )
                     refreshPositionValues()
                 },
                 {
                     GestureSettings.updateClickXPx(
-                        GestureSettings.stepPosition(GestureSettings.clickXPx, GestureSettings.screenWidthPx(), 1)
+                        src, GestureSettings.stepPosition(src, GestureSettings.clickXPx(src), GestureSettings.screenWidthPx(), 1)
                     )
                     refreshPositionValues()
                 }
@@ -760,13 +768,13 @@ class MainActivity : AppCompatActivity() {
                 idOf("click_y_minus", s), idOf("click_y_plus", s), idOf("click_y_value", s),
                 {
                     GestureSettings.updateClickYPx(
-                        GestureSettings.stepPosition(GestureSettings.clickYPx, GestureSettings.screenHeightPx(), -1)
+                        src, GestureSettings.stepPosition(src, GestureSettings.clickYPx(src), GestureSettings.screenHeightPx(), -1)
                     )
                     refreshPositionValues()
                 },
                 {
                     GestureSettings.updateClickYPx(
-                        GestureSettings.stepPosition(GestureSettings.clickYPx, GestureSettings.screenHeightPx(), 1)
+                        src, GestureSettings.stepPosition(src, GestureSettings.clickYPx(src), GestureSettings.screenHeightPx(), 1)
                     )
                     refreshPositionValues()
                 }
@@ -775,13 +783,13 @@ class MainActivity : AppCompatActivity() {
                 idOf("longpress_x_minus", s), idOf("longpress_x_plus", s), idOf("longpress_x_value", s),
                 {
                     GestureSettings.updateLongPressXPx(
-                        GestureSettings.stepPosition(GestureSettings.longPressXPx, GestureSettings.screenWidthPx(), -1)
+                        src, GestureSettings.stepPosition(src, GestureSettings.longPressXPx(src), GestureSettings.screenWidthPx(), -1)
                     )
                     refreshPositionValues()
                 },
                 {
                     GestureSettings.updateLongPressXPx(
-                        GestureSettings.stepPosition(GestureSettings.longPressXPx, GestureSettings.screenWidthPx(), 1)
+                        src, GestureSettings.stepPosition(src, GestureSettings.longPressXPx(src), GestureSettings.screenWidthPx(), 1)
                     )
                     refreshPositionValues()
                 }
@@ -790,13 +798,13 @@ class MainActivity : AppCompatActivity() {
                 idOf("longpress_y_minus", s), idOf("longpress_y_plus", s), idOf("longpress_y_value", s),
                 {
                     GestureSettings.updateLongPressYPx(
-                        GestureSettings.stepPosition(GestureSettings.longPressYPx, GestureSettings.screenHeightPx(), -1)
+                        src, GestureSettings.stepPosition(src, GestureSettings.longPressYPx(src), GestureSettings.screenHeightPx(), -1)
                     )
                     refreshPositionValues()
                 },
                 {
                     GestureSettings.updateLongPressYPx(
-                        GestureSettings.stepPosition(GestureSettings.longPressYPx, GestureSettings.screenHeightPx(), 1)
+                        src, GestureSettings.stepPosition(src, GestureSettings.longPressYPx(src), GestureSettings.screenHeightPx(), 1)
                     )
                     refreshPositionValues()
                 }
@@ -806,13 +814,13 @@ class MainActivity : AppCompatActivity() {
                 idOf("longpress_duration_value", s),
                 {
                     GestureSettings.updateLongPressDurationMs(
-                        GestureSettings.longPressDurationMs - GestureSettings.LONGPRESS_DURATION_STEP_MS
+                        src, GestureSettings.longPressDurationMs(src) - GestureSettings.LONGPRESS_DURATION_STEP_MS
                     )
                     refreshPositionValues()
                 },
                 {
                     GestureSettings.updateLongPressDurationMs(
-                        GestureSettings.longPressDurationMs + GestureSettings.LONGPRESS_DURATION_STEP_MS
+                        src, GestureSettings.longPressDurationMs(src) + GestureSettings.LONGPRESS_DURATION_STEP_MS
                     )
                     refreshPositionValues()
                 }
@@ -825,7 +833,7 @@ class MainActivity : AppCompatActivity() {
                 "click_x_value", "click_y_value",
                 "longpress_x_value", "longpress_y_value"
             )
-            listOf("_r", "_l", "_p").forEach { s ->
+            listOf("_r", "_l", "_p", "_f", "_m").forEach { s ->
                 names.forEach { name ->
                     val tv = view.findViewById<TextView>(idOf(name, s))
                     tv.animate().cancel()
@@ -837,34 +845,24 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // 位置单位切换：百分比 / 像素坐标（下拉框，三处共用同一配置，互相同步）
-        var syncingUnit = false
-        val unitSpinnerIds = listOf(
-            R.id.spinner_unit_r, R.id.spinner_unit_l, R.id.spinner_unit_p
-        )
-        fun bindUnitSpinner(spinnerId: Int) {
+        // 位置单位切换：百分比 / 像素坐标（每个手势独立，互不影响）
+        fun bindUnitSpinner(spinnerId: Int, src: GestureSource) {
             val spinner = view.findViewById<androidx.appcompat.widget.AppCompatSpinner>(spinnerId)
-            spinner.setSelection(GestureSettings.positionUnit)
+            spinner.setSelection(GestureSettings.positionUnit(src))
             spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                 override fun onItemSelected(parent: AdapterView<*>?, v: View?, pos: Int, id: Long) {
-                    if (syncingUnit) return
-                    syncingUnit = true
-                    GestureSettings.updatePositionUnit(pos)
-                    unitSpinnerIds.forEach { other ->
-                        if (other != spinnerId) {
-                            view.findViewById<androidx.appcompat.widget.AppCompatSpinner>(other)
-                                .setSelection(pos)
-                        }
-                    }
-                    syncingUnit = false
-                    // 值刷新动效：单位切换时位置值脉冲
+                    GestureSettings.updatePositionUnit(src, pos)
                     pulseRowValues()
                     refreshPositionValues()
                 }
                 override fun onNothingSelected(parent: AdapterView<*>?) {}
             }
         }
-        unitSpinnerIds.forEach { bindUnitSpinner(it) }
+        bindUnitSpinner(R.id.spinner_unit_r, GestureSource.RIGHT_WAVE)
+        bindUnitSpinner(R.id.spinner_unit_l, GestureSource.LEFT_WAVE)
+        bindUnitSpinner(R.id.spinner_unit_p, GestureSource.PINCH)
+        bindUnitSpinner(R.id.spinner_unit_f, GestureSource.FIST)
+        bindUnitSpinner(R.id.spinner_unit_m, GestureSource.PALM)
         refreshPositionValues()
 
         // 右挥/左挥操作分段：上滑(0) / 下滑(1) / 点击(2) / 长按(3)
@@ -1067,6 +1065,8 @@ class MainActivity : AppCompatActivity() {
             refreshSectionVisibility("r", GestureSettings.rightWaveAction)
             refreshSectionVisibility("l", GestureSettings.leftWaveAction)
             refreshSectionVisibility("p", GestureSettings.pinchAction)
+            refreshSectionVisibility("f", GestureSettings.fistAction)
+            refreshSectionVisibility("m", GestureSettings.palmAction)
         }
 
         // 手势未开启时隐藏其操作与参数区（带淡入淡出动效）

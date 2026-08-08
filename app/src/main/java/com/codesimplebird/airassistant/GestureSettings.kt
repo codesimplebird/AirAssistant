@@ -196,17 +196,28 @@ object GestureSettings {
     @Volatile
     private var thermalStatus: Int = 0
 
-    @Volatile
-    var swipeXPercent: Int = DEFAULT_SWIPE_X_PERCENT
+    // ── 每个手势独立的一套位置/时长参数（右挥/左挥/捏合/握拳/张掌互不影响） ──
+    private val swipeXPercentArr = IntArray(GestureSource.values().size) { DEFAULT_SWIPE_X_PERCENT }
+    private val swipeStartYPercentArr = IntArray(GestureSource.values().size) { DEFAULT_SWIPE_START_Y_PERCENT }
+    private val swipeEndYPercentArr = IntArray(GestureSource.values().size) { DEFAULT_SWIPE_END_Y_PERCENT }
+    private val swipeDurationMsArr = LongArray(GestureSource.values().size) { DEFAULT_SWIPE_DURATION_MS }
+    private val clickXPxArr = IntArray(GestureSource.values().size) { DEFAULT_CLICK_X_PX }
+    private val clickYPxArr = IntArray(GestureSource.values().size) { DEFAULT_CLICK_Y_PX }
+    private val longPressXPxArr = IntArray(GestureSource.values().size) { DEFAULT_LONGPRESS_X_PX }
+    private val longPressYPxArr = IntArray(GestureSource.values().size) { DEFAULT_LONGPRESS_Y_PX }
+    private val longPressDurationMsArr = LongArray(GestureSource.values().size) { DEFAULT_LONGPRESS_DURATION_MS }
+    private val positionUnitArr = IntArray(GestureSource.values().size) { DEFAULT_POSITION_UNIT }
 
-    @Volatile
-    var swipeStartYPercent: Int = DEFAULT_SWIPE_START_Y_PERCENT
-
-    @Volatile
-    var swipeEndYPercent: Int = DEFAULT_SWIPE_END_Y_PERCENT
-
-    @Volatile
-    var swipeDurationMs: Long = DEFAULT_SWIPE_DURATION_MS
+    @Synchronized fun swipeXPercent(s: GestureSource): Int = swipeXPercentArr[s.ordinal]
+    @Synchronized fun swipeStartYPercent(s: GestureSource): Int = swipeStartYPercentArr[s.ordinal]
+    @Synchronized fun swipeEndYPercent(s: GestureSource): Int = swipeEndYPercentArr[s.ordinal]
+    @Synchronized fun swipeDurationMs(s: GestureSource): Long = swipeDurationMsArr[s.ordinal]
+    @Synchronized fun clickXPx(s: GestureSource): Int = clickXPxArr[s.ordinal]
+    @Synchronized fun clickYPx(s: GestureSource): Int = clickYPxArr[s.ordinal]
+    @Synchronized fun longPressXPx(s: GestureSource): Int = longPressXPxArr[s.ordinal]
+    @Synchronized fun longPressYPx(s: GestureSource): Int = longPressYPxArr[s.ordinal]
+    @Synchronized fun longPressDurationMs(s: GestureSource): Long = longPressDurationMsArr[s.ordinal]
+    @Synchronized fun positionUnit(s: GestureSource): Int = positionUnitArr[s.ordinal]
 
     /** 前台相机画面开关（关闭后前台显示占位，后台服务继续识别） */
     @Volatile
@@ -272,30 +283,6 @@ object GestureSettings {
     @Volatile
     var leftWaveAction: Int = DEFAULT_LEFT_WAVE_ACTION
 
-    /** 点击 X 位置（像素） */
-    @Volatile
-    var clickXPx: Int = DEFAULT_CLICK_X_PX
-
-    /** 点击 Y 位置（像素） */
-    @Volatile
-    var clickYPx: Int = DEFAULT_CLICK_Y_PX
-
-    /** 长按 X 位置（像素） */
-    @Volatile
-    var longPressXPx: Int = DEFAULT_LONGPRESS_X_PX
-
-    /** 长按 Y 位置（像素） */
-    @Volatile
-    var longPressYPx: Int = DEFAULT_LONGPRESS_Y_PX
-
-    /** 位置单位：0=百分比 1=像素坐标 */
-    @Volatile
-    var positionUnit: Int = DEFAULT_POSITION_UNIT
-
-    /** 长按保持时长 ms */
-    @Volatile
-    var longPressDurationMs: Long = DEFAULT_LONGPRESS_DURATION_MS
-
     /** 从 SharedPreferences 加载（App 启动与服务创建时调用，幂等） */
     fun load(context: Context) {
         appContext = context.applicationContext
@@ -314,10 +301,25 @@ object GestureSettings {
         hintDurationMs = prefs.getLong(KEY_HINT_DURATION_MS, DEFAULT_HINT_DURATION_MS)
         floatingWindowEnabled = prefs.getBoolean(KEY_FLOATING_WINDOW, DEFAULT_FLOATING_WINDOW)
         vibrationEnabled = prefs.getBoolean(KEY_VIBRATION, DEFAULT_VIBRATION)
-        swipeXPercent = prefs.getInt(KEY_SWIPE_X_PERCENT, DEFAULT_SWIPE_X_PERCENT)
-        swipeStartYPercent = prefs.getInt(KEY_SWIPE_START_Y_PERCENT, DEFAULT_SWIPE_START_Y_PERCENT)
-        swipeEndYPercent = prefs.getInt(KEY_SWIPE_END_Y_PERCENT, DEFAULT_SWIPE_END_Y_PERCENT)
-        swipeDurationMs = prefs.getLong(KEY_SWIPE_DURATION_MS, DEFAULT_SWIPE_DURATION_MS)
+        // 每个手势独立参数：优先读带后缀的新 key；缺失时回退旧版无后缀 key（迁移）
+        fun legacyInt(base: String, s: GestureSource, default: Int): Int = when {
+            prefs.contains(base + s.suffix) -> prefs.getInt(base + s.suffix, default)
+            prefs.contains(base) -> prefs.getInt(base, default)
+            else -> default
+        }
+        fun legacyLong(base: String, s: GestureSource, default: Long): Long = when {
+            prefs.contains(base + s.suffix) -> prefs.getLong(base + s.suffix, default)
+            prefs.contains(base) -> prefs.getLong(base, default)
+            else -> default
+        }
+        GestureSource.values().forEach { src ->
+            swipeXPercentArr[src.ordinal] = legacyInt(KEY_SWIPE_X_PERCENT, src, DEFAULT_SWIPE_X_PERCENT)
+            swipeStartYPercentArr[src.ordinal] = legacyInt(KEY_SWIPE_START_Y_PERCENT, src, DEFAULT_SWIPE_START_Y_PERCENT)
+            swipeEndYPercentArr[src.ordinal] = legacyInt(KEY_SWIPE_END_Y_PERCENT, src, DEFAULT_SWIPE_END_Y_PERCENT)
+            swipeDurationMsArr[src.ordinal] = legacyLong(KEY_SWIPE_DURATION_MS, src, DEFAULT_SWIPE_DURATION_MS)
+            longPressDurationMsArr[src.ordinal] = legacyLong(KEY_LONGPRESS_DURATION_MS, src, DEFAULT_LONGPRESS_DURATION_MS)
+            positionUnitArr[src.ordinal] = legacyInt(KEY_POSITION_UNIT, src, DEFAULT_POSITION_UNIT)
+        }
         cameraPreviewEnabled = prefs.getBoolean(KEY_CAMERA_PREVIEW, DEFAULT_CAMERA_PREVIEW)
         rightWaveEnabled = prefs.getBoolean(KEY_RIGHT_WAVE_ENABLED, DEFAULT_RIGHT_WAVE_ENABLED)
         leftWaveEnabled = prefs.getBoolean(KEY_LEFT_WAVE_ENABLED, DEFAULT_LEFT_WAVE_ENABLED)
@@ -347,31 +349,48 @@ object GestureSettings {
         ).coerceIn(PERFORMANCE_AUTO, PERFORMANCE_HIGH_RESPONSE)
         rightWaveAction = prefs.getInt(KEY_RIGHT_WAVE_ACTION, DEFAULT_RIGHT_WAVE_ACTION)
         leftWaveAction = prefs.getInt(KEY_LEFT_WAVE_ACTION, DEFAULT_LEFT_WAVE_ACTION)
-        positionUnit = prefs.getInt(KEY_POSITION_UNIT, DEFAULT_POSITION_UNIT)
-        longPressDurationMs = prefs.getLong(
-            KEY_LONGPRESS_DURATION_MS, DEFAULT_LONGPRESS_DURATION_MS
-        )
-        // 旧版本按百分比存储：迁移为像素值
+        // 旧版本按百分比存储：迁移为像素值（每个手势独立）
         val w = screenWidthPx()
         val h = screenHeightPx()
-        val legacyX = prefs.getInt(KEY_CLICK_X_PERCENT_LEGACY, -1)
-        val legacyY = prefs.getInt(KEY_CLICK_Y_PERCENT_LEGACY, -1)
-        clickXPx = if (prefs.contains(KEY_CLICK_X_PX)) prefs.getInt(KEY_CLICK_X_PX, DEFAULT_CLICK_X_PX)
-        else if (legacyX >= 0) legacyX * w / 100 else DEFAULT_CLICK_X_PX
-        clickYPx = if (prefs.contains(KEY_CLICK_Y_PX)) prefs.getInt(KEY_CLICK_Y_PX, DEFAULT_CLICK_Y_PX)
-        else if (legacyY >= 0) legacyY * h / 100 else DEFAULT_CLICK_Y_PX
-        longPressXPx = if (prefs.contains(KEY_LONGPRESS_X_PX))
-            prefs.getInt(KEY_LONGPRESS_X_PX, DEFAULT_LONGPRESS_X_PX) else clickXPx
-        longPressYPx = if (prefs.contains(KEY_LONGPRESS_Y_PX))
-            prefs.getInt(KEY_LONGPRESS_Y_PX, DEFAULT_LONGPRESS_Y_PX) else clickYPx
+        fun legacyPosPx(basePx: String, basePercent: String, s: GestureSource, default: Int): Int = when {
+            prefs.contains(basePx + s.suffix) -> prefs.getInt(basePx + s.suffix, default)
+            prefs.contains(basePx) -> prefs.getInt(basePx, default)
+            else -> {
+                val legacyPct = prefs.getInt(basePercent, -1)
+                if (legacyPct >= 0) {
+                    legacyPct * w / 100
+                } else {
+                    default
+                }
+            }
+        }
+        GestureSource.values().forEach { src ->
+            clickXPxArr[src.ordinal] = legacyPosPx(KEY_CLICK_X_PX, KEY_CLICK_X_PERCENT_LEGACY, src, DEFAULT_CLICK_X_PX)
+            clickYPxArr[src.ordinal] = legacyPosPx(KEY_CLICK_Y_PX, KEY_CLICK_Y_PERCENT_LEGACY, src, DEFAULT_CLICK_Y_PX)
+        }
+        // 长按位置：缺失时跟随点击位置（旧行为）
+        GestureSource.values().forEach { src ->
+            longPressXPxArr[src.ordinal] = if (prefs.contains(KEY_LONGPRESS_X_PX + src.suffix)) {
+                prefs.getInt(KEY_LONGPRESS_X_PX + src.suffix, DEFAULT_LONGPRESS_X_PX)
+            } else if (prefs.contains(KEY_LONGPRESS_X_PX)) {
+                prefs.getInt(KEY_LONGPRESS_X_PX, DEFAULT_LONGPRESS_X_PX)
+            } else {
+                clickXPxArr[src.ordinal]
+            }
+            longPressYPxArr[src.ordinal] = if (prefs.contains(KEY_LONGPRESS_Y_PX + src.suffix)) {
+                prefs.getInt(KEY_LONGPRESS_Y_PX + src.suffix, DEFAULT_LONGPRESS_Y_PX)
+            } else if (prefs.contains(KEY_LONGPRESS_Y_PX)) {
+                prefs.getInt(KEY_LONGPRESS_Y_PX, DEFAULT_LONGPRESS_Y_PX)
+            } else {
+                clickYPxArr[src.ordinal]
+            }
+        }
         Log.d(
             "GestureSettings",
             "loaded: enabled=$gestureEnabled cooldownMs=$swipeCooldownMs " +
                     "showHint=$showHint hintBg=$hintInBackground duration=$hintDurationMs " +
                     "floating=$floatingWindowEnabled vibration=$vibrationEnabled " +
-                    "swipeX=$swipeXPercent startY=$swipeStartYPercent endY=$swipeEndYPercent " +
-                    "swipeDur=$swipeDurationMs rightAction=$rightWaveAction leftAction=$leftWaveAction " +
-                    "unit=$positionUnit click=($clickXPx,$clickYPx) long=($longPressXPx,$longPressYPx)"
+                    "rightAction=$rightWaveAction leftAction=$leftWaveAction"
         )
     }
 
@@ -384,8 +403,8 @@ object GestureSettings {
         appContext?.resources?.displayMetrics?.heightPixels ?: 2340
 
     /** 按当前单位显示位置值：百分比模式返回 %，像素模式返回 px */
-    fun displayValue(px: Int, axisMaxPx: Int): String {
-        return if (positionUnit == UNIT_PIXEL) {
+    fun displayValue(s: GestureSource, px: Int, axisMaxPx: Int): String {
+        return if (positionUnit(s) == UNIT_PIXEL) {
             "$px"
         } else {
             "${(px * 100f / axisMaxPx).toInt()}%"
@@ -393,8 +412,8 @@ object GestureSettings {
     }
 
     /** 按当前单位步进调整位置值（百分比模式 ±5%，像素模式 ±50px） */
-    fun stepPosition(currentPx: Int, axisMaxPx: Int, delta: Int): Int {
-        val step = if (positionUnit == UNIT_PIXEL) {
+    fun stepPosition(s: GestureSource, currentPx: Int, axisMaxPx: Int, delta: Int): Int {
+        val step = if (positionUnit(s) == UNIT_PIXEL) {
             POSITION_STEP_PX
         } else {
             axisMaxPx * SWIPE_POSITION_STEP / 100
@@ -468,23 +487,23 @@ object GestureSettings {
         performanceMode == PERFORMANCE_POWER_SAVING ||
             thermalStatus >= THERMAL_STATUS_SEVERE
 
-    fun updateSwipeXPercent(percent: Int) {
-        swipeXPercent = percent.coerceIn(MIN_SWIPE_X_PERCENT, MAX_SWIPE_X_PERCENT)
+    @Synchronized fun updateSwipeXPercent(s: GestureSource, percent: Int) {
+        swipeXPercentArr[s.ordinal] = percent.coerceIn(MIN_SWIPE_X_PERCENT, MAX_SWIPE_X_PERCENT)
         save()
     }
 
-    fun updateSwipeStartYPercent(percent: Int) {
-        swipeStartYPercent = percent.coerceIn(MIN_SWIPE_START_Y_PERCENT, MAX_SWIPE_START_Y_PERCENT)
+    @Synchronized fun updateSwipeStartYPercent(s: GestureSource, percent: Int) {
+        swipeStartYPercentArr[s.ordinal] = percent.coerceIn(MIN_SWIPE_START_Y_PERCENT, MAX_SWIPE_START_Y_PERCENT)
         save()
     }
 
-    fun updateSwipeEndYPercent(percent: Int) {
-        swipeEndYPercent = percent.coerceIn(MIN_SWIPE_END_Y_PERCENT, MAX_SWIPE_END_Y_PERCENT)
+    @Synchronized fun updateSwipeEndYPercent(s: GestureSource, percent: Int) {
+        swipeEndYPercentArr[s.ordinal] = percent.coerceIn(MIN_SWIPE_END_Y_PERCENT, MAX_SWIPE_END_Y_PERCENT)
         save()
     }
 
-    fun updateSwipeDurationMs(ms: Long) {
-        swipeDurationMs = ms.coerceIn(MIN_SWIPE_DURATION_MS, MAX_SWIPE_DURATION_MS)
+    @Synchronized fun updateSwipeDurationMs(s: GestureSource, ms: Long) {
+        swipeDurationMsArr[s.ordinal] = ms.coerceIn(MIN_SWIPE_DURATION_MS, MAX_SWIPE_DURATION_MS)
         save()
     }
 
@@ -568,75 +587,87 @@ object GestureSettings {
         save()
     }
 
-    fun updateClickXPx(px: Int) {
-        clickXPx = px.coerceIn(0, screenWidthPx())
+    @Synchronized fun updateClickXPx(s: GestureSource, px: Int) {
+        clickXPxArr[s.ordinal] = px.coerceIn(0, screenWidthPx())
         save()
     }
 
-    fun updateClickYPx(px: Int) {
-        clickYPx = px.coerceIn(0, screenHeightPx())
+    @Synchronized fun updateClickYPx(s: GestureSource, px: Int) {
+        clickYPxArr[s.ordinal] = px.coerceIn(0, screenHeightPx())
         save()
     }
 
-    fun updateLongPressXPx(px: Int) {
-        longPressXPx = px.coerceIn(0, screenWidthPx())
+    @Synchronized fun updateLongPressXPx(s: GestureSource, px: Int) {
+        longPressXPxArr[s.ordinal] = px.coerceIn(0, screenWidthPx())
         save()
     }
 
-    fun updateLongPressYPx(px: Int) {
-        longPressYPx = px.coerceIn(0, screenHeightPx())
+    @Synchronized fun updateLongPressYPx(s: GestureSource, px: Int) {
+        longPressYPxArr[s.ordinal] = px.coerceIn(0, screenHeightPx())
         save()
     }
 
-    fun updatePositionUnit(unit: Int) {
-        positionUnit = unit.coerceIn(0, 1)
+    @Synchronized fun updatePositionUnit(s: GestureSource, unit: Int) {
+        positionUnitArr[s.ordinal] = unit.coerceIn(0, 1)
         save()
     }
 
-    fun updateLongPressDurationMs(ms: Long) {
-        longPressDurationMs = ms.coerceIn(
+    @Synchronized fun updateLongPressDurationMs(s: GestureSource, ms: Long) {
+        longPressDurationMsArr[s.ordinal] = ms.coerceIn(
             MIN_LONGPRESS_DURATION_MS, MAX_LONGPRESS_DURATION_MS
         )
         save()
     }
 
     private fun save() {
-        appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)?.edit()
-            ?.putBoolean(KEY_GESTURE_ENABLED, gestureEnabled)
-            ?.putBoolean(KEY_ACTION_ENABLED, actionEnabled)
-            ?.putLong(KEY_SWIPE_COOLDOWN_MS, swipeCooldownMs)
-            ?.putBoolean(KEY_SHOW_HINT, showHint)
-            ?.putBoolean(KEY_HINT_IN_BACKGROUND, hintInBackground)
-            ?.putLong(KEY_HINT_DURATION_MS, hintDurationMs)
-            ?.putBoolean(KEY_FLOATING_WINDOW, floatingWindowEnabled)
-            ?.putBoolean(KEY_VIBRATION, vibrationEnabled)
-            ?.putInt(KEY_SWIPE_X_PERCENT, swipeXPercent)
-            ?.putInt(KEY_SWIPE_START_Y_PERCENT, swipeStartYPercent)
-            ?.putInt(KEY_SWIPE_END_Y_PERCENT, swipeEndYPercent)
-            ?.putLong(KEY_SWIPE_DURATION_MS, swipeDurationMs)
-            ?.putBoolean(KEY_CAMERA_PREVIEW, cameraPreviewEnabled)
-            ?.putBoolean(KEY_RIGHT_WAVE_ENABLED, rightWaveEnabled)
-            ?.putBoolean(KEY_LEFT_WAVE_ENABLED, leftWaveEnabled)
-            ?.putBoolean(KEY_PINCH_ENABLED, pinchEnabled)
-            ?.putInt(KEY_PINCH_ACTION, pinchAction)
-            ?.putBoolean(KEY_FIST_ENABLED, fistEnabled)
-            ?.putInt(KEY_FIST_ACTION, fistAction)
-            ?.putBoolean(KEY_PALM_ENABLED, palmEnabled)
-            ?.putInt(KEY_PALM_ACTION, palmAction)
-            ?.putFloat(KEY_FIST_BEND_RATIO, fistBendRatio)
-            ?.putFloat(KEY_PALM_EXTEND_RATIO, palmExtendRatio)
-            ?.putFloat(KEY_WAVE_MIN_DISTANCE, waveMinDistance)
-            ?.putFloat(KEY_WAVE_MIN_SPEED, waveMinSpeed)
-            ?.putFloat(KEY_PINCH_THRESHOLD, pinchThreshold)
-            ?.putInt(KEY_PERFORMANCE_MODE, performanceMode)
-            ?.putInt(KEY_RIGHT_WAVE_ACTION, rightWaveAction)
-            ?.putInt(KEY_LEFT_WAVE_ACTION, leftWaveAction)
-            ?.putInt(KEY_CLICK_X_PX, clickXPx)
-            ?.putInt(KEY_CLICK_Y_PX, clickYPx)
-            ?.putInt(KEY_LONGPRESS_X_PX, longPressXPx)
-            ?.putInt(KEY_LONGPRESS_Y_PX, longPressYPx)
-            ?.putInt(KEY_POSITION_UNIT, positionUnit)
-            ?.putLong(KEY_LONGPRESS_DURATION_MS, longPressDurationMs)
-            ?.apply()
+        val edit = appContext
+            ?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit()
+            ?: return
+        edit.putBoolean(KEY_GESTURE_ENABLED, gestureEnabled)
+            .putBoolean(KEY_ACTION_ENABLED, actionEnabled)
+            .putLong(KEY_SWIPE_COOLDOWN_MS, swipeCooldownMs)
+            .putBoolean(KEY_SHOW_HINT, showHint)
+            .putBoolean(KEY_HINT_IN_BACKGROUND, hintInBackground)
+            .putLong(KEY_HINT_DURATION_MS, hintDurationMs)
+            .putBoolean(KEY_FLOATING_WINDOW, floatingWindowEnabled)
+            .putBoolean(KEY_VIBRATION, vibrationEnabled)
+            .putBoolean(KEY_CAMERA_PREVIEW, cameraPreviewEnabled)
+            .putBoolean(KEY_RIGHT_WAVE_ENABLED, rightWaveEnabled)
+            .putBoolean(KEY_LEFT_WAVE_ENABLED, leftWaveEnabled)
+            .putBoolean(KEY_PINCH_ENABLED, pinchEnabled)
+            .putInt(KEY_PINCH_ACTION, pinchAction)
+            .putBoolean(KEY_FIST_ENABLED, fistEnabled)
+            .putInt(KEY_FIST_ACTION, fistAction)
+            .putBoolean(KEY_PALM_ENABLED, palmEnabled)
+            .putInt(KEY_PALM_ACTION, palmAction)
+            .putFloat(KEY_FIST_BEND_RATIO, fistBendRatio)
+            .putFloat(KEY_PALM_EXTEND_RATIO, palmExtendRatio)
+            .putFloat(KEY_WAVE_MIN_DISTANCE, waveMinDistance)
+            .putFloat(KEY_WAVE_MIN_SPEED, waveMinSpeed)
+            .putFloat(KEY_PINCH_THRESHOLD, pinchThreshold)
+            .putInt(KEY_PERFORMANCE_MODE, performanceMode)
+            .putInt(KEY_RIGHT_WAVE_ACTION, rightWaveAction)
+            .putInt(KEY_LEFT_WAVE_ACTION, leftWaveAction)
+        // 每个手势独立参数（带后缀 key）
+        GestureSource.values().forEach { src ->
+            val sfx = src.suffix
+            edit.putInt(KEY_SWIPE_X_PERCENT + sfx, swipeXPercentArr[src.ordinal])
+                .putInt(KEY_SWIPE_START_Y_PERCENT + sfx, swipeStartYPercentArr[src.ordinal])
+                .putInt(KEY_SWIPE_END_Y_PERCENT + sfx, swipeEndYPercentArr[src.ordinal])
+                .putLong(KEY_SWIPE_DURATION_MS + sfx, swipeDurationMsArr[src.ordinal])
+                .putInt(KEY_CLICK_X_PX + sfx, clickXPxArr[src.ordinal])
+                .putInt(KEY_CLICK_Y_PX + sfx, clickYPxArr[src.ordinal])
+                .putInt(KEY_LONGPRESS_X_PX + sfx, longPressXPxArr[src.ordinal])
+                .putInt(KEY_LONGPRESS_Y_PX + sfx, longPressYPxArr[src.ordinal])
+                .putInt(KEY_POSITION_UNIT + sfx, positionUnitArr[src.ordinal])
+                .putLong(KEY_LONGPRESS_DURATION_MS + sfx, longPressDurationMsArr[src.ordinal])
+        }
+        edit.apply()
     }
+}
+
+/** 手势来源：每个手势持有独立的一套滑动/点击/长按参数 */
+enum class GestureSource(val suffix: String) {
+    RIGHT_WAVE("_r"), LEFT_WAVE("_l"), PINCH("_p"), FIST("_f"), PALM("_m")
 }

@@ -473,19 +473,31 @@ class HandLandmarkerHelper(
                                         when (action) {
                                             GestureSettings.ACTION_SWIPE_DOWN -> {
                                                 Log.d(TAG, "WAVE -> swipeDown")
-                                                GestureAccessibilityService.swipeDown()
+                                                GestureAccessibilityService.swipeDown(
+                                                    if (direction == WaveDetector.Direction.RIGHT)
+                                                        GestureSource.RIGHT_WAVE else GestureSource.LEFT_WAVE
+                                                )
                                             }
                                             GestureSettings.ACTION_CLICK -> {
                                                 Log.d(TAG, "WAVE -> click")
-                                                GestureAccessibilityService.click()
+                                                GestureAccessibilityService.click(
+                                                    if (direction == WaveDetector.Direction.RIGHT)
+                                                        GestureSource.RIGHT_WAVE else GestureSource.LEFT_WAVE
+                                                )
                                             }
                                             GestureSettings.ACTION_LONG_PRESS -> {
                                                 Log.d(TAG, "WAVE -> longPress")
-                                                GestureAccessibilityService.longPress()
+                                                GestureAccessibilityService.longPress(
+                                                    if (direction == WaveDetector.Direction.RIGHT)
+                                                        GestureSource.RIGHT_WAVE else GestureSource.LEFT_WAVE
+                                                )
                                             }
                                             else -> {
                                                 Log.d(TAG, "WAVE -> swipeUp")
-                                                GestureAccessibilityService.swipeUp()
+                                                GestureAccessibilityService.swipeUp(
+                                                    if (direction == WaveDetector.Direction.RIGHT)
+                                                        GestureSource.RIGHT_WAVE else GestureSource.LEFT_WAVE
+                                                )
                                             }
                                         }
                                     }
@@ -563,19 +575,19 @@ class HandLandmarkerHelper(
                     when (GestureSettings.pinchAction) {
                         GestureSettings.ACTION_SWIPE_DOWN -> {
                             Log.d(TAG, "PINCH -> swipeDown")
-                            GestureAccessibilityService.swipeDown()
+                            GestureAccessibilityService.swipeDown(GestureSource.PINCH)
                         }
                         GestureSettings.ACTION_CLICK -> {
                             Log.d(TAG, "PINCH -> click")
-                            GestureAccessibilityService.click()
+                            GestureAccessibilityService.click(GestureSource.PINCH)
                         }
                         GestureSettings.ACTION_LONG_PRESS -> {
                             Log.d(TAG, "PINCH -> longPress")
-                            GestureAccessibilityService.longPress()
+                            GestureAccessibilityService.longPress(GestureSource.PINCH)
                         }
                         else -> {
                             Log.d(TAG, "PINCH -> swipeUp")
-                            GestureAccessibilityService.swipeUp()
+                            GestureAccessibilityService.swipeUp(GestureSource.PINCH)
                         }
                     }
                 }
@@ -716,22 +728,27 @@ class HandLandmarkerHelper(
     ) {
         waveDetector.reset()
         if (effective) {
+            val source = if (gesture == StaticGesture.FIST) {
+                GestureSource.FIST
+            } else {
+                GestureSource.PALM
+            }
             when (action) {
                 GestureSettings.ACTION_SWIPE_DOWN -> {
                     Log.d(TAG, "${gesture.name} -> swipeDown")
-                    GestureAccessibilityService.swipeDown()
+                    GestureAccessibilityService.swipeDown(source)
                 }
                 GestureSettings.ACTION_CLICK -> {
                     Log.d(TAG, "${gesture.name} -> click")
-                    GestureAccessibilityService.click()
+                    GestureAccessibilityService.click(source)
                 }
                 GestureSettings.ACTION_LONG_PRESS -> {
                     Log.d(TAG, "${gesture.name} -> longPress")
-                    GestureAccessibilityService.longPress()
+                    GestureAccessibilityService.longPress(source)
                 }
                 else -> {
                     Log.d(TAG, "${gesture.name} -> swipeUp")
-                    GestureAccessibilityService.swipeUp()
+                    GestureAccessibilityService.swipeUp(source)
                 }
             }
         }

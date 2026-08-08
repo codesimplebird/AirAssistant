@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 握拳/张掌手势设置（从 dialog_settings.xml 拆出，降低 viewBinding 构造器参数） -->
+<!-- 鎻℃嫵/寮犳帉鎵嬪娍璁剧疆锛堜粠 dialog_settings.xml 鎷嗗嚭锛岄檷浣?viewBinding 鏋勯€犲櫒鍙傛暟锛?-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <!-- 握拳手势：四指握拳保持片刻触发一次操作 -->
+    <!-- 鎻℃嫵鎵嬪娍锛氬洓鎸囨彙鎷充繚鎸佺墖鍒昏Е鍙戜竴娆℃搷浣?-->
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="48dp">
@@ -50,7 +50,7 @@
         android:layout_marginStart="14dp"
         android:background="#E5E5EA" />
 
-    <!-- 握拳操作分段（灰底次级区，未开启时隐藏） -->
+    <!-- 鎻℃嫵鎿嶄綔鍒嗘锛堢伆搴曟绾у尯锛屾湭寮€鍚椂闅愯棌锛?-->
     <LinearLayout
         android:id="@+id/container_fist_gesture"
         android:layout_width="match_parent"
@@ -137,7 +137,7 @@
             android:layout_marginStart="14dp"
             android:background="#E5E5EA" />
 
-        <!-- 握拳参数折叠标题（结构与右挥/左挥/捏合一致；握拳阈值位于高级设置） -->
+        <!-- 鎻℃嫵鍙傛暟鎶樺彔鏍囬锛堢粨鏋勪笌鍙虫尌/宸︽尌/鎹忓悎涓€鑷达紱鎻℃嫵闃堝€间綅浜庨珮绾ц缃級 -->
         <RelativeLayout
             android:id="@+id/row_toggle_fist_params"
             android:layout_width="match_parent"
@@ -164,11 +164,589 @@
                 android:src="@drawable/ic_chevron" />
         </RelativeLayout>
 
-        <LinearLayout
-            android:id="@+id/container_fist_params"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+                <LinearLayout
+                    android:id="@+id/container_fist_params"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <RelativeLayout
+                        android:id="@+id/row_swipe_x_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_swipe_x"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_x_minus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/swipe_x_value_f"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_x_plus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_swipe_x_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_swipe_start_y_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_swipe_start"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_start_y_minus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/swipe_start_y_value_f"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_start_y_plus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_swipe_y_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_swipe_end_y_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_swipe_end"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_end_y_minus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/swipe_end_y_value_f"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_end_y_plus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_swipe_end_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_swipe_duration_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_swipe_speed"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_duration_minus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/swipe_duration_value_f"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_duration_plus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_swipe_dur_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_unit_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_position_unit"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <androidx.appcompat.widget.AppCompatSpinner
+                            android:id="@+id/spinner_unit_f"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:entries="@array/unit_entries"
+                            android:minWidth="100dp"
+                            android:spinnerMode="dropdown"
+                            android:theme="@style/BottomSheetSpinnerItemStyle" />
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_unit_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_click_x_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_click_x"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/click_x_minus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/click_x_value_f"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/click_x_plus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_click_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_click_y_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_click_y"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/click_y_minus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/click_y_value_f"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/click_y_plus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_longpress_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_longpress_x_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_longpress_x"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/longpress_x_minus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/longpress_x_value_f"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/longpress_x_plus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_longpress_xy_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_longpress_y_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_longpress_y"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/longpress_y_minus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/longpress_y_value_f"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/longpress_y_plus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_longpress_dur_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_longpress_duration_f"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_longpress_duration"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/longpress_duration_minus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/longpress_duration_value_f"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/longpress_duration_plus_f"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+                </LinearLayout>
     </LinearLayout>
 
     <View
@@ -177,7 +755,7 @@
         android:layout_marginStart="14dp"
         android:background="#E5E5EA" />
 
-    <!-- 张掌手势：五指伸展保持片刻触发一次操作 -->
+    <!-- 寮犳帉鎵嬪娍锛氫簲鎸囦几灞曚繚鎸佺墖鍒昏Е鍙戜竴娆℃搷浣?-->
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="48dp">
@@ -221,7 +799,7 @@
         android:layout_marginStart="14dp"
         android:background="#E5E5EA" />
 
-    <!-- 张掌操作分段（灰底次级区，未开启时隐藏） -->
+    <!-- 寮犳帉鎿嶄綔鍒嗘锛堢伆搴曟绾у尯锛屾湭寮€鍚椂闅愯棌锛?-->
     <LinearLayout
         android:id="@+id/container_palm_gesture"
         android:layout_width="match_parent"
@@ -308,7 +886,7 @@
             android:layout_marginStart="14dp"
             android:background="#E5E5EA" />
 
-        <!-- 张掌参数折叠标题（结构与右挥/左挥/捏合一致；张掌阈值位于高级设置） -->
+        <!-- 寮犳帉鍙傛暟鎶樺彔鏍囬锛堢粨鏋勪笌鍙虫尌/宸︽尌/鎹忓悎涓€鑷达紱寮犳帉闃堝€间綅浜庨珮绾ц缃級 -->
         <RelativeLayout
             android:id="@+id/row_toggle_palm_params"
             android:layout_width="match_parent"
@@ -335,10 +913,588 @@
                 android:src="@drawable/ic_chevron" />
         </RelativeLayout>
 
-        <LinearLayout
-            android:id="@+id/container_palm_params"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+                <LinearLayout
+                    android:id="@+id/container_palm_params"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <RelativeLayout
+                        android:id="@+id/row_swipe_x_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_swipe_x"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_x_minus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/swipe_x_value_m"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_x_plus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_swipe_x_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_swipe_start_y_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_swipe_start"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_start_y_minus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/swipe_start_y_value_m"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_start_y_plus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_swipe_y_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_swipe_end_y_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_swipe_end"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_end_y_minus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/swipe_end_y_value_m"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_end_y_plus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_swipe_end_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_swipe_duration_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_swipe_speed"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_duration_minus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/swipe_duration_value_m"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/swipe_duration_plus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_swipe_dur_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_unit_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_position_unit"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <androidx.appcompat.widget.AppCompatSpinner
+                            android:id="@+id/spinner_unit_m"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:entries="@array/unit_entries"
+                            android:minWidth="100dp"
+                            android:spinnerMode="dropdown"
+                            android:theme="@style/BottomSheetSpinnerItemStyle" />
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_unit_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_click_x_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_click_x"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/click_x_minus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/click_x_value_m"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/click_x_plus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_click_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_click_y_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_click_y"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/click_y_minus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/click_y_value_m"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/click_y_plus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_longpress_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_longpress_x_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_longpress_x"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/longpress_x_minus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/longpress_x_value_m"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/longpress_x_plus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_longpress_xy_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_longpress_y_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_longpress_y"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/longpress_y_minus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/longpress_y_value_m"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/longpress_y_plus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:id="@+id/divider_longpress_dur_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="#E5E5EA" />
+
+                    <RelativeLayout
+                        android:id="@+id/row_longpress_duration_m"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_longpress_duration"
+                            android:textColor="#1C1C1E"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/longpress_duration_minus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/longpress_duration_value_m"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/longpress_duration_plus_m"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+                </LinearLayout>
     </LinearLayout>
 </LinearLayout>
