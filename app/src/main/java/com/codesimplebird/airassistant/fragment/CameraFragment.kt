@@ -471,6 +471,21 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
             it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
             toggleSheet()
         }
+
+        // 面板展开时：点击面板外空白区域收起面板（不消费触摸，不影响相机预览）。
+        // 注意：DOWN 返回 false 后本视图收不到后续 UP，故在 DOWN 时判断
+        fragmentCameraBinding.root.setOnTouchListener { _, event ->
+            if (event.action == MotionEvent.ACTION_DOWN &&
+                sheetState == BottomSheetBehavior.STATE_EXPANDED
+            ) {
+                val sheetRect = android.graphics.Rect()
+                sheet.root.getGlobalVisibleRect(sheetRect)
+                if (!sheetRect.contains(event.rawX.toInt(), event.rawY.toInt())) {
+                    behavior.setState(BottomSheetBehavior.STATE_COLLAPSED)
+                }
+            }
+            false
+        }
     }
 
     private fun initBottomSheetControls() {
