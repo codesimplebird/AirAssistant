@@ -130,6 +130,45 @@
                     android:textStyle="bold" />
             </LinearLayout>
         </RelativeLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="14dp"
+            android:background="#E5E5EA" />
+
+        <!-- 握拳参数折叠标题（结构与右挥/左挥/捏合一致；握拳阈值位于高级设置） -->
+        <RelativeLayout
+            android:id="@+id/row_toggle_fist_params"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackground">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="4dp"
+                android:text="@string/label_params"
+                android:textColor="#6B6B73"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/chevron_fist_params"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="14dp"
+                android:src="@drawable/ic_chevron" />
+        </RelativeLayout>
+
+        <LinearLayout
+            android:id="@+id/container_fist_params"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
     </LinearLayout>
 
     <View
@@ -262,5 +301,44 @@
                     android:textStyle="bold" />
             </LinearLayout>
         </RelativeLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginStart="14dp"
+            android:background="#E5E5EA" />
+
+        <!-- 张掌参数折叠标题（结构与右挥/左挥/捏合一致；张掌阈值位于高级设置） -->
+        <RelativeLayout
+            android:id="@+id/row_toggle_palm_params"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackground">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="4dp"
+                android:text="@string/label_params"
+                android:textColor="#6B6B73"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/chevron_palm_params"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="14dp"
+                android:src="@drawable/ic_chevron" />
+        </RelativeLayout>
+
+        <LinearLayout
+            android:id="@+id/container_palm_params"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
     </LinearLayout>
 </LinearLayout>
