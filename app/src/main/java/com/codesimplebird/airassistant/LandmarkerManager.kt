@@ -118,6 +118,8 @@ object LandmarkerManager {
                     }
                 ).also {
                     helper = it
+                    // 识别层与执行层解耦：动作经 dispatcher 派发给无障碍服务
+                    it.actionDispatcher = GestureAccessibilityService.dispatcher
                     initFailed = false
                 }
             } catch (e: Exception) {

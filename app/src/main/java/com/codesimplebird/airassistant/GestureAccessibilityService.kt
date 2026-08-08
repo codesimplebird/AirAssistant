@@ -113,6 +113,29 @@ class GestureAccessibilityService : AccessibilityService() {
         fun isDragging(): Boolean =
             instance?.dragStroke != null
 
+        /**
+         * 动作执行器（识别层经此解耦调用）：
+         * 内部仍走上述静态入口，统一检查动作开关与服务连接。
+         */
+        val dispatcher: GestureActionDispatcher = object : GestureActionDispatcher {
+            override fun isReady(): Boolean = isConnected()
+
+            override fun execute(source: GestureSource, action: Int) {
+                when (action) {
+                    GestureSettings.ACTION_SWIPE_DOWN -> swipeDown(source)
+                    GestureSettings.ACTION_CLICK -> click(source)
+                    GestureSettings.ACTION_LONG_PRESS -> longPress(source)
+                    else -> swipeUp(source)
+                }
+            }
+
+            override fun dragStart(x: Float, y: Float) = GestureAccessibilityService.dragStart(x, y)
+
+            override fun dragMove(x: Float, y: Float) = GestureAccessibilityService.dragMove(x, y)
+
+            override fun dragEnd(x: Float, y: Float) = GestureAccessibilityService.dragEnd(x, y)
+        }
+
     }
 
     /** 由推理线程调用；内部切主线程执行实际手势 */

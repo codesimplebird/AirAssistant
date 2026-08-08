@@ -485,45 +485,22 @@ class HandLandmarkerHelper(
                                 when {
                                     !GestureSettings.gestureEnabled -> reason = "disabled"
                                     !GestureSettings.actionEnabled -> reason = "action_disabled"
-                                    !GestureAccessibilityService.isConnected() -> reason = "accessibility_off"
+                                    actionDispatcher?.isReady() != true -> reason = "accessibility_off"
                                     else -> {
                                         effective = true
                                         // 每个方向独立绑定操作：0=上滑 1=下滑 2=点击 3=长按
+                                        val source = if (direction == WaveDetector.Direction.RIGHT) {
+                                            GestureSource.RIGHT_WAVE
+                                        } else {
+                                            GestureSource.LEFT_WAVE
+                                        }
                                         val action = when (direction) {
                                             WaveDetector.Direction.RIGHT -> GestureSettings.rightWaveAction
                                             WaveDetector.Direction.LEFT -> GestureSettings.leftWaveAction
                                             else -> GestureSettings.ACTION_SWIPE_UP
                                         }
-                                        when (action) {
-                                            GestureSettings.ACTION_SWIPE_DOWN -> {
-                                                Log.d(TAG, "WAVE -> swipeDown")
-                                                GestureAccessibilityService.swipeDown(
-                                                    if (direction == WaveDetector.Direction.RIGHT)
-                                                        GestureSource.RIGHT_WAVE else GestureSource.LEFT_WAVE
-                                                )
-                                            }
-                                            GestureSettings.ACTION_CLICK -> {
-                                                Log.d(TAG, "WAVE -> click")
-                                                GestureAccessibilityService.click(
-                                                    if (direction == WaveDetector.Direction.RIGHT)
-                                                        GestureSource.RIGHT_WAVE else GestureSource.LEFT_WAVE
-                                                )
-                                            }
-                                            GestureSettings.ACTION_LONG_PRESS -> {
-                                                Log.d(TAG, "WAVE -> longPress")
-                                                GestureAccessibilityService.longPress(
-                                                    if (direction == WaveDetector.Direction.RIGHT)
-                                                        GestureSource.RIGHT_WAVE else GestureSource.LEFT_WAVE
-                                                )
-                                            }
-                                            else -> {
-                                                Log.d(TAG, "WAVE -> swipeUp")
-                                                GestureAccessibilityService.swipeUp(
-                                                    if (direction == WaveDetector.Direction.RIGHT)
-                                                        GestureSource.RIGHT_WAVE else GestureSource.LEFT_WAVE
-                                                )
-                                            }
-                                        }
+                                        Log.d(TAG, "WAVE -> dispatch($source, action=$action)")
+                                        actionDispatcher?.execute(source, action)
                                     }
                                 }
                             }
@@ -550,7 +527,7 @@ class HandLandmarkerHelper(
                 // 手消失：用最后已知位置结束拖拽，避免 stroke 悬挂
                 dragActive = false
                 Log.d(TAG, "DRAG -> end (hand lost, $dragLastX,$dragLastY)")
-                GestureAccessibilityService.dragEnd(dragLastX, dragLastY)
+                actionDispatcher?.dragEnd(dragLastX, dragLastY)
             }
         }
         handLandmarkerHelperListener?.onResults(
@@ -593,27 +570,11 @@ class HandLandmarkerHelper(
                     reason = "disabled"
                 }
                 !GestureSettings.actionEnabled -> reason = "action_disabled"
-                !GestureAccessibilityService.isConnected() -> reason = "accessibility_off"
+                actionDispatcher?.isReady() != true -> reason = "accessibility_off"
                 else -> {
                     effective = true
-                    when (GestureSettings.pinchAction) {
-                        GestureSettings.ACTION_SWIPE_DOWN -> {
-                            Log.d(TAG, "PINCH -> swipeDown")
-                            GestureAccessibilityService.swipeDown(GestureSource.PINCH)
-                        }
-                        GestureSettings.ACTION_CLICK -> {
-                            Log.d(TAG, "PINCH -> click")
-                            GestureAccessibilityService.click(GestureSource.PINCH)
-                        }
-                        GestureSettings.ACTION_LONG_PRESS -> {
-                            Log.d(TAG, "PINCH -> longPress")
-                            GestureAccessibilityService.longPress(GestureSource.PINCH)
-                        }
-                        else -> {
-                            Log.d(TAG, "PINCH -> swipeUp")
-                            GestureAccessibilityService.swipeUp(GestureSource.PINCH)
-                        }
-                    }
+                    Log.d(TAG, "PINCH -> dispatch(action=${GestureSettings.pinchAction})")
+                    actionDispatcher?.execute(GestureSource.PINCH, GestureSettings.pinchAction)
                 }
             }
             else -> return
@@ -639,7 +600,7 @@ class HandLandmarkerHelper(
             endDrag(dragLastX, dragLastY)
             return
         }
-        if (!GestureAccessibilityService.isConnected()) {
+        if (actionDispatcher?.isReady() != true) {
             endDrag(dragLastX, dragLastY)
             return
         }
@@ -652,12 +613,12 @@ class HandLandmarkerHelper(
                     dragLastY = dragY
                     dragLastMoveTime = now
                     Log.d(TAG, "DRAG -> start ($dragX,$dragY)")
-                    GestureAccessibilityService.dragStart(dragX, dragY)
+                    actionDispatcher?.dragStart(dragX, dragY)
                 } else if (now - dragLastMoveTime >= DRAG_MOVE_INTERVAL_MS) {
                     dragLastMoveTime = now
                     dragLastX = dragX
                     dragLastY = dragY
-                    GestureAccessibilityService.dragMove(dragX, dragY)
+                    actionDispatcher?.dragMove(dragX, dragY)
                 }
             }
             PinchDetector.State.RELEASED,
@@ -671,7 +632,7 @@ class HandLandmarkerHelper(
         if (!dragActive) return
         dragActive = false
         Log.d(TAG, "DRAG -> end ($x,$y)")
-        GestureAccessibilityService.dragEnd(x, y)
+        actionDispatcher?.dragEnd(x, y)
         if (GestureSettings.vibrationEnabled) {
             vibrate(context, doublePulse = false)
         }
@@ -679,7 +640,14 @@ class HandLandmarkerHelper(
     }
 
     /**
-     * 静态手势检测（每帧一次）：返回握拳/张掌当前状态。
+     * 动作执行器（识别层与执行层解耦）。
+     * 由 LandmarkerManager 创建时注入；null 时动作不执行（可观测日志）。
+     */
+    @Volatile
+    var actionDispatcher: GestureActionDispatcher? = null
+
+    /**
+     * 静态手势（握拳/张掌）检测（每帧一次）：返回握拳/张掌当前状态。
      * 姿态激活（HOLDING/TRIGGERED/DEBOUNCED）时由调用方抑制捏合与挥手。
      */
     private fun detectStaticGestures(hand: List<NormalizedLandmark>): StaticResult {
@@ -704,7 +672,7 @@ class HandLandmarkerHelper(
             StaticGestureDetector.State.TRIGGERED -> handleStaticGesture(
                 StaticGesture.FIST, GestureSettings.fistAction,
                 effective = GestureSettings.gestureEnabled && GestureSettings.actionEnabled &&
-                    GestureAccessibilityService.isConnected(),
+                    actionDispatcher?.isReady() == true,
                 reason = staticNotAppliedReason()
             )
             StaticGestureDetector.State.DEBOUNCED -> handleStaticGesture(
@@ -716,7 +684,7 @@ class HandLandmarkerHelper(
             StaticGestureDetector.State.TRIGGERED -> handleStaticGesture(
                 StaticGesture.PALM, GestureSettings.palmAction,
                 effective = GestureSettings.gestureEnabled && GestureSettings.actionEnabled &&
-                    GestureAccessibilityService.isConnected(),
+                    actionDispatcher?.isReady() == true,
                 reason = staticNotAppliedReason()
             )
             StaticGestureDetector.State.DEBOUNCED -> handleStaticGesture(
@@ -731,7 +699,7 @@ class HandLandmarkerHelper(
     private fun staticNotAppliedReason(): String = when {
         !GestureSettings.gestureEnabled -> "disabled"
         !GestureSettings.actionEnabled -> "action_disabled"
-        !GestureAccessibilityService.isConnected() -> "accessibility_off"
+        actionDispatcher?.isReady() != true -> "accessibility_off"
         else -> ""
     }
 
@@ -757,24 +725,8 @@ class HandLandmarkerHelper(
             } else {
                 GestureSource.PALM
             }
-            when (action) {
-                GestureSettings.ACTION_SWIPE_DOWN -> {
-                    Log.d(TAG, "${gesture.name} -> swipeDown")
-                    GestureAccessibilityService.swipeDown(source)
-                }
-                GestureSettings.ACTION_CLICK -> {
-                    Log.d(TAG, "${gesture.name} -> click")
-                    GestureAccessibilityService.click(source)
-                }
-                GestureSettings.ACTION_LONG_PRESS -> {
-                    Log.d(TAG, "${gesture.name} -> longPress")
-                    GestureAccessibilityService.longPress(source)
-                }
-                else -> {
-                    Log.d(TAG, "${gesture.name} -> swipeUp")
-                    GestureAccessibilityService.swipeUp(source)
-                }
-            }
+            Log.d(TAG, "${gesture.name} -> dispatch(action=$action)")
+            actionDispatcher?.execute(source, action)
         }
         if (GestureSettings.vibrationEnabled) {
             vibrate(context, doublePulse = !effective)
