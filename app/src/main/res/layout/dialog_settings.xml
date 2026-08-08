@@ -579,7 +579,8 @@
                         android:minWidth="100dp"
                         android:spinnerMode="dropdown"
 android:popupTheme="@style/SpinnerPopupTheme"
-                            android:theme="@style/BottomSheetSpinnerItemStyle" />
+android:popupBackground="@color/spinner_popup_bg"
+                                                        android:theme="@style/BottomSheetSpinnerItemStyle" />
                 </RelativeLayout>
 
                 <View
@@ -1328,7 +1329,8 @@ android:popupTheme="@style/SpinnerPopupTheme"
                         android:minWidth="100dp"
                         android:spinnerMode="dropdown"
 android:popupTheme="@style/SpinnerPopupTheme"
-                            android:theme="@style/BottomSheetSpinnerItemStyle" />
+android:popupBackground="@color/spinner_popup_bg"
+                                                        android:theme="@style/BottomSheetSpinnerItemStyle" />
                 </RelativeLayout>
 
                 <View
@@ -2092,7 +2094,8 @@ android:popupTheme="@style/SpinnerPopupTheme"
                             android:minWidth="100dp"
                             android:spinnerMode="dropdown"
 android:popupTheme="@style/SpinnerPopupTheme"
-                            android:theme="@style/BottomSheetSpinnerItemStyle" />
+android:popupBackground="@color/spinner_popup_bg"
+                                                        android:theme="@style/BottomSheetSpinnerItemStyle" />
                     </RelativeLayout>
 
                     <View
@@ -2913,7 +2916,8 @@ android:popupTheme="@style/SpinnerPopupTheme"
                             android:minWidth="120dp"
                             android:spinnerMode="dropdown"
 android:popupTheme="@style/SpinnerPopupTheme"
-                            android:theme="@style/BottomSheetSpinnerItemStyle" />
+android:popupBackground="@color/spinner_popup_bg"
+                                                        android:theme="@style/BottomSheetSpinnerItemStyle" />
                     </RelativeLayout>
 
                     <View
