@@ -420,8 +420,6 @@ class HandLandmarkerHelper(
                 pinchDetector.reset()
                 waveDetector.reset()
             }
-            val staticTriggered = static.fist == StaticGestureDetector.State.TRIGGERED ||
-                static.palm == StaticGestureDetector.State.TRIGGERED
 
             val pinch = if (GestureSettings.pinchEnabled && !static.active) {
                 // 阈值每次读取，设置页修改后立即生效
