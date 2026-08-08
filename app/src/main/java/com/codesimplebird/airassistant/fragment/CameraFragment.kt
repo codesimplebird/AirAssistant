@@ -672,6 +672,11 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         bindHelp(R.id.help_num_hands, R.string.label_num_hands, R.string.help_num_hands)
         bindHelp(R.id.help_delegate, R.string.label_delegate, R.string.help_delegate)
         bindHelp(
+            R.id.help_gesture_status,
+            R.string.label_section_gesture_status,
+            R.string.help_gesture_status
+        )
+        bindHelp(
             R.id.help_gesture_enabled,
             R.string.label_gesture_enabled,
             R.string.help_gesture_enabled
