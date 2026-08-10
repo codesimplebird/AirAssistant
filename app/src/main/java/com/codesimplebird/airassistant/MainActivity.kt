@@ -43,6 +43,7 @@ import android.provider.Settings
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.ViewGroup
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import java.util.Locale
@@ -140,6 +141,25 @@ class MainActivity : AppCompatActivity() {
             )
             startActivity(intent)
         }
+        // 设置面板是大布局（3000+ 行 XML），提前在主线程空闲时建好缓存，
+        // 避免用户点击齿轮时现场 inflate 造成卡顿
+        statusHandler.postDelayed({ ensureSettingsView() }, 600L)
+    }
+
+    /** 设置面板视图缓存（inflate 一次，之后点击直接复用） */
+    private var cachedSettingsView: View? = null
+
+    /** getIdentifier 结果缓存（反射查询慢，按名字只查一次） */
+    private val settingsIdCache = HashMap<String, Int>()
+
+    private fun ensureSettingsView(): View {
+        cachedSettingsView?.let { return it }
+        val v = layoutInflater.inflate(R.layout.dialog_settings, null)
+        if (GestureSettings.themeMode == GestureSettings.THEME_CYBER) {
+            ThemeStyler.applyCyberAccent(v)
+        }
+        cachedSettingsView = v
+        return v
     }
 
     /**
@@ -368,10 +388,9 @@ class MainActivity : AppCompatActivity() {
      * 形态：全高右侧面板，从右往左滑入（iOS 风格），宽约 85%，点击外部/返回键关闭。
      */
     private fun showSettingsDialog() {
-        val view = layoutInflater.inflate(R.layout.dialog_settings, null)
-        if (GestureSettings.themeMode == GestureSettings.THEME_CYBER) {
-            ThemeStyler.applyCyberAccent(view)
-        }
+        val view = ensureSettingsView()
+        // 复用缓存视图：上次弹窗关闭后 view 仍挂在旧弹窗容器上，先解除父容器
+        (view.parent as? ViewGroup)?.removeView(view)
         // 无系统标题/按钮面板：标题与关闭按钮在自定义布局内，
         // 保证弹窗四角大圆角不被系统面板矩形覆盖
         val dialog = MaterialAlertDialogBuilder(this)
@@ -396,9 +415,12 @@ class MainActivity : AppCompatActivity() {
             dialog.dismiss()
         }
 
-        // 带后缀的 id 查找（右挥 _r / 左挥 _l 两套参数区共用）
+        // 带后缀的 id 查找（右挥 _r / 左挥 _l 两套参数区共用）；
+        // getIdentifier 走反射较慢，结果按名字缓存
         fun idOf(name: String, s: String = ""): Int =
-            view.resources.getIdentifier(name + s, "id", view.context.packageName)
+            settingsIdCache.getOrPut(name + s) {
+                view.resources.getIdentifier(name + s, "id", view.context.packageName)
+            }
 
         // 后缀 → 手势来源（每套参数区对应独立配置；suffix 形如 "_r"）
         fun sourceOf(suffix: String): GestureSource =
