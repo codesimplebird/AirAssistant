@@ -36,6 +36,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import androidx.camera.core.Preview
 import androidx.camera.core.CameraSelector
@@ -629,6 +630,31 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         // 完全退出：停止后台服务并关闭应用
         fragmentCameraBinding.bottomSheetLayout.btnExit.setOnClickListener {
             (activity as? MainActivity)?.exitApp()
+        }
+
+        // 实时参数折叠：点击标题展开/收起（默认收起，动画与设置弹窗参数区一致）
+        val paramsCard = fragmentCameraBinding.bottomSheetLayout.paramsCard
+        val paramsChevron = fragmentCameraBinding.bottomSheetLayout.paramsChevron
+        var paramsExpanded = false
+        fragmentCameraBinding.bottomSheetLayout.paramsHeader.setOnClickListener {
+            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+            paramsExpanded = !paramsExpanded
+            if (paramsExpanded) {
+                paramsCard.visibility = View.VISIBLE
+                paramsCard.alpha = 0f
+                paramsCard.translationY = 10f
+                paramsCard.animate().alpha(1f).translationY(0f).setDuration(200L)
+                    .setInterpolator(DecelerateInterpolator()).start()
+            } else {
+                paramsCard.animate().alpha(0f).translationY(-8f).setDuration(160L)
+                    .withEndAction {
+                        paramsCard.visibility = View.GONE
+                        paramsCard.alpha = 1f
+                        paramsCard.translationY = 0f
+                    }.start()
+            }
+            paramsChevron.animate().rotation(if (paramsExpanded) 0f else 180f)
+                .setDuration(200L).start()
         }
 
         // iOS 风格触感反馈：面板内所有步进与按钮点击轻震

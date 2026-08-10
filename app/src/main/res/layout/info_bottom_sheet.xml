@@ -110,11 +110,15 @@
         </RelativeLayout>
 
         <!-- 手势状态卡：检测到的手势点亮（品牌橙 + 脉冲），其余保持灰 -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp">
+
         <LinearLayout
             android:id="@+id/gesture_status_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
             android:background="@drawable/bg_card_sheet_gesture"
             android:gravity="center"
             android:orientation="horizontal"
@@ -252,13 +256,223 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- iOS 风格分组标题：实时参数 -->
+        <!-- 推理耗时（状态卡右下角小字） -->
+        <TextView
+            android:id="@+id/inference_time_value"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="8dp"
+            android:maxLines="1"
+            android:text="0ms"
+            android:textColor="@color/text_tertiary"
+            android:textSize="11sp" />
+        </FrameLayout>
+
+        <!-- iOS 风格分组标题：手势控制 -->
         <RelativeLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="18dp"
             android:layout_marginBottom="2dp">
+
+            <ImageView
+                android:id="@+id/section_icon_gesture"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_centerVertical="true"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_setting_lightning"
+                app:tint="@color/section_icon_gray" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="6dp"
+                android:layout_toEndOf="@id/section_icon_gesture"
+                android:letterSpacing="0.06"
+                android:text="@string/label_section_gesture"
+                android:textColor="@color/sheet_dark_hint"
+                android:textSize="@dimen/sheet_section_text_size"
+                android:textStyle="bold" />
+        </RelativeLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/bg_card_sheet_gesture"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+        <!-- Swipe control master switch -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/bottom_sheet_default_row_margin"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/label_gesture_enabled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="4dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="@string/label_gesture_enabled"
+                android:textColor="@color/bottom_sheet_text_color"
+                android:textSize="@dimen/bottom_sheet_text_size" />
+
+            <ImageView
+                android:id="@+id/help_gesture_enabled"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="8dp"
+                android:layout_toEndOf="@id/label_gesture_enabled"
+                android:contentDescription="@string/help_desc"
+                android:padding="2dp"
+                android:src="@drawable/ic_help_question"
+                app:tint="@color/help_tint" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switch_gesture_enabled"
+                style="@style/AppSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true" />
+        </RelativeLayout>
+
+        <!-- 相机画面开关（关闭后前台显示占位，后台手势识别继续） -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/bottom_sheet_default_row_margin"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/label_camera_preview"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="4dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="@string/label_camera_preview"
+                android:textColor="@color/bottom_sheet_text_color"
+                android:textSize="@dimen/bottom_sheet_text_size" />
+
+            <ImageView
+                android:id="@+id/help_camera_preview"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="8dp"
+                android:layout_toEndOf="@id/label_camera_preview"
+                android:contentDescription="@string/help_desc"
+                android:padding="2dp"
+                android:src="@drawable/ic_help_question"
+                app:tint="@color/help_tint" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/switch_camera_preview"
+                style="@style/AppSwitch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true" />
+        </RelativeLayout>
+
+        <!-- Swipe interval (cooldown) row -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/bottom_sheet_default_row_margin"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/label_swipe_interval"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="4dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="@string/label_swipe_interval"
+                android:textColor="@color/bottom_sheet_text_color"
+                android:textSize="@dimen/bottom_sheet_text_size" />
+
+            <ImageView
+                android:id="@+id/help_swipe_interval"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="8dp"
+                android:layout_toEndOf="@id/label_swipe_interval"
+                android:contentDescription="@string/help_desc"
+                android:padding="2dp"
+                android:src="@drawable/ic_help_question"
+                app:tint="@color/help_tint" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:background="@drawable/bg_stepper_dark"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="2dp">
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/swipe_interval_minus"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:contentDescription="@string/alt_bottom_sheet_threshold_button_minus"
+                    android:src="@drawable/ic_minus_white" />
+
+                <TextView
+                    android:id="@+id/swipe_interval_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/bottom_sheet_control_text_side_margin"
+                    android:layout_marginRight="@dimen/bottom_sheet_control_text_side_margin"
+                    android:gravity="center"
+                    android:minEms="@integer/bottom_sheet_control_text_min_ems"
+                    android:textColor="@color/sheet_dark_accent"
+                    android:textSize="@dimen/bottom_sheet_text_size" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/swipe_interval_plus"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:contentDescription="@string/alt_bottom_sheet_threshold_button_plus"
+                    android:src="@drawable/ic_plus_white" />
+            </LinearLayout>
+        </RelativeLayout>
+
+        </LinearLayout>
+
+
+        <!-- iOS 风格分组标题：实时参数（点击展开/收起） -->
+        <RelativeLayout
+            android:id="@+id/params_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="2dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
 
             <ImageView
                 android:id="@+id/section_icon_params"
@@ -280,6 +494,16 @@
                 android:textColor="@color/sheet_dark_hint"
                 android:textSize="@dimen/sheet_section_text_size"
                 android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/params_chevron"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:contentDescription="@null"
+                android:rotation="180"
+                android:src="@drawable/ic_chevron" />
         </RelativeLayout>
 
         <LinearLayout
@@ -290,38 +514,8 @@
             android:background="@drawable/bg_card_params"
             android:orientation="vertical"
             android:paddingTop="4dp"
-            android:paddingBottom="4dp">
-
-        <!-- Inference time row -->
-        <androidx.appcompat.widget.LinearLayoutCompat
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/bottom_sheet_default_row_margin"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/inference_time_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="4dp"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:text="@string/label_inference_time"
-                android:textColor="@color/bottom_sheet_text_color"
-                android:textSize="@dimen/bottom_sheet_text_size" />
-
-            <TextView
-                android:id="@+id/inference_time_value"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:gravity="end"
-                android:text="0ms"
-                android:textColor="@color/sheet_dark_accent"
-                android:textSize="@dimen/bottom_sheet_text_size"
-                android:textStyle="bold" />
-        </androidx.appcompat.widget.LinearLayoutCompat>
+            android:paddingBottom="4dp"
+            android:visibility="gone">
 
         <!-- ML confidence threshold adjustment row -->
         <RelativeLayout
@@ -636,198 +830,6 @@
         </RelativeLayout>
 
         </LinearLayout>
-
-        <!-- iOS 风格分组标题：手势控制 -->
-        <RelativeLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginTop="18dp"
-            android:layout_marginBottom="2dp">
-
-            <ImageView
-                android:id="@+id/section_icon_gesture"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_centerVertical="true"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_setting_lightning"
-                app:tint="@color/section_icon_gray" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="6dp"
-                android:layout_toEndOf="@id/section_icon_gesture"
-                android:letterSpacing="0.06"
-                android:text="@string/label_section_gesture"
-                android:textColor="@color/sheet_dark_hint"
-                android:textSize="@dimen/sheet_section_text_size"
-                android:textStyle="bold" />
-        </RelativeLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_card_sheet_gesture"
-            android:orientation="vertical"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp">
-
-        <!-- Swipe control master switch -->
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/bottom_sheet_default_row_margin"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/label_gesture_enabled"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="4dp"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:text="@string/label_gesture_enabled"
-                android:textColor="@color/bottom_sheet_text_color"
-                android:textSize="@dimen/bottom_sheet_text_size" />
-
-            <ImageView
-                android:id="@+id/help_gesture_enabled"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="8dp"
-                android:layout_toEndOf="@id/label_gesture_enabled"
-                android:contentDescription="@string/help_desc"
-                android:padding="2dp"
-                android:src="@drawable/ic_help_question"
-                app:tint="@color/help_tint" />
-
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switch_gesture_enabled"
-                style="@style/AppSwitch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentRight="true"
-                android:layout_centerVertical="true" />
-        </RelativeLayout>
-
-        <!-- 相机画面开关（关闭后前台显示占位，后台手势识别继续） -->
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/bottom_sheet_default_row_margin"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/label_camera_preview"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="4dp"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:text="@string/label_camera_preview"
-                android:textColor="@color/bottom_sheet_text_color"
-                android:textSize="@dimen/bottom_sheet_text_size" />
-
-            <ImageView
-                android:id="@+id/help_camera_preview"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="8dp"
-                android:layout_toEndOf="@id/label_camera_preview"
-                android:contentDescription="@string/help_desc"
-                android:padding="2dp"
-                android:src="@drawable/ic_help_question"
-                app:tint="@color/help_tint" />
-
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/switch_camera_preview"
-                style="@style/AppSwitch"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentRight="true"
-                android:layout_centerVertical="true" />
-        </RelativeLayout>
-
-        <!-- Swipe interval (cooldown) row -->
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/bottom_sheet_default_row_margin"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/label_swipe_interval"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="4dp"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:text="@string/label_swipe_interval"
-                android:textColor="@color/bottom_sheet_text_color"
-                android:textSize="@dimen/bottom_sheet_text_size" />
-
-            <ImageView
-                android:id="@+id/help_swipe_interval"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_centerVertical="true"
-                android:layout_marginStart="8dp"
-                android:layout_toEndOf="@id/label_swipe_interval"
-                android:contentDescription="@string/help_desc"
-                android:padding="2dp"
-                android:src="@drawable/ic_help_question"
-                app:tint="@color/help_tint" />
-
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentRight="true"
-                android:background="@drawable/bg_stepper_dark"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="2dp">
-
-                <androidx.appcompat.widget.AppCompatImageButton
-                    android:id="@+id/swipe_interval_minus"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:contentDescription="@string/alt_bottom_sheet_threshold_button_minus"
-                    android:src="@drawable/ic_minus_white" />
-
-                <TextView
-                    android:id="@+id/swipe_interval_value"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginLeft="@dimen/bottom_sheet_control_text_side_margin"
-                    android:layout_marginRight="@dimen/bottom_sheet_control_text_side_margin"
-                    android:gravity="center"
-                    android:minEms="@integer/bottom_sheet_control_text_min_ems"
-                    android:textColor="@color/sheet_dark_accent"
-                    android:textSize="@dimen/bottom_sheet_text_size" />
-
-                <androidx.appcompat.widget.AppCompatImageButton
-                    android:id="@+id/swipe_interval_plus"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:contentDescription="@string/alt_bottom_sheet_threshold_button_plus"
-                    android:src="@drawable/ic_plus_white" />
-            </LinearLayout>
-        </RelativeLayout>
-
-        </LinearLayout>
-
 
         <!-- Accessibility settings shortcut -->
         <com.google.android.material.button.MaterialButton
