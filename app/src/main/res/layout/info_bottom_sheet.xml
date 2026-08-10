@@ -39,8 +39,8 @@
         <!-- iOS 风格抓取条（点击可展开/收起面板） -->
         <View
             android:id="@+id/sheet_grabber"
-            android:layout_width="36dp"
-            android:layout_height="4dp"
+            android:layout_width="40dp"
+            android:layout_height="5dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="2dp"
             android:background="@drawable/bg_grabber"
@@ -74,11 +74,22 @@
             android:layout_marginTop="14dp"
             android:layout_marginBottom="2dp">
 
+            <ImageView
+                android:id="@+id/section_icon_gesture_status"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_centerVertical="true"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_gesture_swipe_right"
+                app:tint="@color/section_icon_gray" />
+
             <TextView
                 android:id="@+id/label_section_gesture_status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
+                android:layout_marginStart="6dp"
+                android:layout_toEndOf="@id/section_icon_gesture_status"
                 android:letterSpacing="0.06"
                 android:text="@string/label_section_gesture_status"
                 android:textColor="@color/sheet_dark_hint"
@@ -242,17 +253,34 @@
         </LinearLayout>
 
         <!-- iOS 风格分组标题：实时参数 -->
-        <TextView
+        <RelativeLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:layout_marginTop="14dp"
-            android:layout_marginBottom="2dp"
-            android:letterSpacing="0.06"
-            android:text="@string/label_section_params"
-            android:textColor="@color/sheet_dark_hint"
-            android:textSize="@dimen/sheet_section_text_size"
-            android:textStyle="bold" />
+            android:layout_marginBottom="2dp">
+
+            <ImageView
+                android:id="@+id/section_icon_params"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_centerVertical="true"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_setting_target"
+                app:tint="@color/section_icon_gray" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="6dp"
+                android:layout_toEndOf="@id/section_icon_params"
+                android:letterSpacing="0.06"
+                android:text="@string/label_section_params"
+                android:textColor="@color/sheet_dark_hint"
+                android:textSize="@dimen/sheet_section_text_size"
+                android:textStyle="bold" />
+        </RelativeLayout>
 
         <LinearLayout
             android:id="@+id/params_card"
@@ -284,7 +312,7 @@
                 android:textSize="@dimen/bottom_sheet_text_size" />
 
             <TextView
-                android:id="@+id/inference_time_val"
+                android:id="@+id/inference_time_value"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
@@ -351,7 +379,7 @@
                     android:layout_marginRight="@dimen/bottom_sheet_control_text_side_margin"
                     android:gravity="center"
                     android:minEms="@integer/bottom_sheet_control_text_min_ems"
-                    android:textColor="@color/bottom_sheet_text_color"
+                    android:textColor="@color/sheet_dark_accent"
                     android:textSize="@dimen/bottom_sheet_text_size" />
 
                 <androidx.appcompat.widget.AppCompatImageButton
@@ -418,7 +446,7 @@
                     android:layout_marginRight="@dimen/bottom_sheet_control_text_side_margin"
                     android:gravity="center"
                     android:minEms="@integer/bottom_sheet_control_text_min_ems"
-                    android:textColor="@color/bottom_sheet_text_color"
+                    android:textColor="@color/sheet_dark_accent"
                     android:textSize="@dimen/bottom_sheet_text_size" />
 
                 <androidx.appcompat.widget.AppCompatImageButton
@@ -485,7 +513,7 @@
                     android:layout_marginRight="@dimen/bottom_sheet_control_text_side_margin"
                     android:gravity="center"
                     android:minEms="@integer/bottom_sheet_control_text_min_ems"
-                    android:textColor="@color/bottom_sheet_text_color"
+                    android:textColor="@color/sheet_dark_accent"
                     android:textSize="@dimen/bottom_sheet_text_size" />
 
                 <androidx.appcompat.widget.AppCompatImageButton
@@ -553,7 +581,7 @@
                     android:layout_marginRight="@dimen/bottom_sheet_control_text_side_margin"
                     android:gravity="center"
                     android:minEms="@integer/bottom_sheet_control_text_min_ems"
-                    android:textColor="@color/bottom_sheet_text_color"
+                    android:textColor="@color/sheet_dark_accent"
                     android:textSize="@dimen/bottom_sheet_text_size" />
 
                 <androidx.appcompat.widget.AppCompatImageButton
@@ -610,17 +638,34 @@
         </LinearLayout>
 
         <!-- iOS 风格分组标题：手势控制 -->
-        <TextView
+        <RelativeLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
             android:layout_marginTop="18dp"
-            android:layout_marginBottom="2dp"
-            android:letterSpacing="0.06"
-            android:text="@string/label_section_gesture"
-            android:textColor="@color/sheet_dark_hint"
-            android:textSize="@dimen/sheet_section_text_size"
-            android:textStyle="bold" />
+            android:layout_marginBottom="2dp">
+
+            <ImageView
+                android:id="@+id/section_icon_gesture"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_centerVertical="true"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_setting_lightning"
+                app:tint="@color/section_icon_gray" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="6dp"
+                android:layout_toEndOf="@id/section_icon_gesture"
+                android:letterSpacing="0.06"
+                android:text="@string/label_section_gesture"
+                android:textColor="@color/sheet_dark_hint"
+                android:textSize="@dimen/sheet_section_text_size"
+                android:textStyle="bold" />
+        </RelativeLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -769,7 +814,7 @@
                     android:layout_marginRight="@dimen/bottom_sheet_control_text_side_margin"
                     android:gravity="center"
                     android:minEms="@integer/bottom_sheet_control_text_min_ems"
-                    android:textColor="@color/bottom_sheet_text_color"
+                    android:textColor="@color/sheet_dark_accent"
                     android:textSize="@dimen/bottom_sheet_text_size" />
 
                 <androidx.appcompat.widget.AppCompatImageButton
