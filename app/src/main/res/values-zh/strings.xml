@@ -4,6 +4,10 @@
     <string name="app_brand_name">隔空助手</string>
     <string name="media_pipe">MediaPipe</string>
 
+    <string name="notification_channel_name">隔空手势识别</string>
+    <string name="notification_title">隔空助手运行中</string>
+    <string name="notification_text">正在通过摄像头检测手势…</string>
+
     <string name="alt_bottom_sheet_chevron">底部面板展开指示</string>
     <string name="alt_bottom_sheet_max_results_button_minus">减少最大手部数量按钮</string>
     <string name="alt_bottom_sheet_max_results_button_plus">增加最大手部数量按钮</string>

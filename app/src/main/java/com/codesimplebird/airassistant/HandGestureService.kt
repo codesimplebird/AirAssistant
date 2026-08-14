@@ -524,18 +524,21 @@ class HandGestureService : Service(), androidx.lifecycle.LifecycleOwner {
     }
 
     private fun createNotification(): Notification {
+        // 通知文案跟随应用内语言设置（LocaleHelper 包装后按所选语言加载资源）
+        val ctx = LocaleHelper.wrap(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // 静默级通道：不弹状态栏横幅（前台服务仍保持），避免长时间遮挡屏幕。
             // 使用独立 channel id，不受旧通道上用户手动调高的通知设置影响。
             val channel = NotificationChannel(
-                CHANNEL_ID, "隔空手势识别", NotificationManager.IMPORTANCE_MIN
+                CHANNEL_ID, ctx.getString(R.string.notification_channel_name),
+                NotificationManager.IMPORTANCE_MIN
             )
             channel.setShowBadge(false)
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("隔空手势运行中")
-            .setContentText("正在通过摄像头检测挥手动作...")
+            .setContentTitle(ctx.getString(R.string.notification_title))
+            .setContentText(ctx.getString(R.string.notification_text))
             .setSmallIcon(android.R.drawable.ic_menu_camera)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setSilent(true)

@@ -59,6 +59,8 @@ class MainActivity : AppCompatActivity() {
     private val successFeedbackHandler = Handler(Looper.getMainLooper())
     private val failureFeedbackHandler = Handler(Looper.getMainLooper())
     private val statusHandler = Handler(Looper.getMainLooper())
+    /** 设置面板预加载专用 Handler：onResume 会清空 statusHandler，预加载不能与其共用 */
+    private val settingsPreloadHandler = Handler(Looper.getMainLooper())
     private var lastAccessibilityConnected: Boolean? = null
 
     /** 设置面板分区 Tab（0=手势 1=高级 2=通用）；会话内保持，重开面板不重置 */
@@ -67,6 +69,13 @@ class MainActivity : AppCompatActivity() {
     /** 手势操作 / 高级设置折叠状态；会话内保持，重开面板不重置 */
     private var gestureActionsExpanded = true
     private var advancedSettingsExpanded = true
+
+    /** 五个手势 Params 折叠状态；会话内保持，重开面板不重置（必须为字段，局部变量会在重开时复位） */
+    private var rightParamsExpanded = true
+    private var leftParamsExpanded = true
+    private var pinchParamsExpanded = true
+    private var fistParamsExpanded = true
+    private var palmParamsExpanded = true
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.wrap(newBase))
@@ -143,7 +152,7 @@ class MainActivity : AppCompatActivity() {
         }
         // 设置面板是大布局（3000+ 行 XML），提前在主线程空闲时建好缓存，
         // 避免用户点击齿轮时现场 inflate 造成卡顿
-        statusHandler.postDelayed({ ensureSettingsView() }, 600L)
+        settingsPreloadHandler.postDelayed({ ensureSettingsView() }, 600L)
     }
 
     /** 设置面板视图缓存（inflate 一次，之后点击直接复用） */
@@ -249,26 +258,33 @@ class MainActivity : AppCompatActivity() {
 
     /**
      * 沉浸式（浅色极简版）：
-     * - 状态栏：透明 + 深色图标（浅色背景，参考微信/支付宝）
+     * - 状态栏：透明 + 图标颜色随主题（浅色主题深色图标，深色/赛博主题浅色图标）
      * - 导航栏：透明，导航键悬浮在相机画面上
      * 内容延伸到系统栏区域（状态栏/导航栏后均显示内容）。
      */
+    @Suppress("DEPRECATION")
     private fun enterImmersiveMode() {
         window.navigationBarColor = android.graphics.Color.TRANSPARENT
         window.statusBarColor = android.graphics.Color.TRANSPARENT
+        // 深色/赛博主题背景为深色，必须用浅色系统栏图标，否则图标融入背景不可见
+        val lightBars = GestureSettings.themeMode == GestureSettings.THEME_LIGHT
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.setDecorFitsSystemWindows(false)
             val controller = WindowInsetsControllerCompat(window, window.decorView)
-            controller.isAppearanceLightStatusBars = true
-            controller.isAppearanceLightNavigationBars = true
+            controller.isAppearanceLightStatusBars = lightBars
+            controller.isAppearanceLightNavigationBars = lightBars
         } else {
-            @Suppress("DEPRECATION")
+            val lightFlags = if (lightBars) {
+                (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                    or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+            } else {
+                0
+            }
             window.decorView.systemUiVisibility = (
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
                     or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                    or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-                    or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
                     or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    or lightFlags
                 )
         }
     }
@@ -915,11 +931,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 右挥/左挥参数区折叠：点击标题展开/收起（箭头旋转 + 参数区渐变动效）
-        var rightParamsExpanded = true
-        var leftParamsExpanded = true
-        var pinchParamsExpanded = true
-        var fistParamsExpanded = true
-        var palmParamsExpanded = true
+        // 展开状态为类字段，重开面板时保持上次折叠状态
 
         fun applyParamsExpanded(containerId: Int, chevronId: Int, expanded: Boolean) {
             val container = view.findViewById<View>(containerId)
@@ -977,6 +989,21 @@ class MainActivity : AppCompatActivity() {
             R.id.container_gesture_actions,
             R.id.chevron_gesture_actions,
             gestureActionsExpanded
+        )
+        applyParamsExpanded(
+            R.id.container_right_params,
+            R.id.chevron_right_params,
+            rightParamsExpanded
+        )
+        applyParamsExpanded(
+            R.id.container_left_params,
+            R.id.chevron_left_params,
+            leftParamsExpanded
+        )
+        applyParamsExpanded(
+            R.id.container_pinch_params,
+            R.id.chevron_pinch_params,
+            pinchParamsExpanded
         )
         applyParamsExpanded(
             R.id.container_fist_params,
@@ -1361,6 +1388,7 @@ class MainActivity : AppCompatActivity() {
         successFeedbackHandler.removeCallbacksAndMessages(null)
         failureFeedbackHandler.removeCallbacksAndMessages(null)
         statusHandler.removeCallbacksAndMessages(null)
+        settingsPreloadHandler.removeCallbacksAndMessages(null)
         super.onDestroy()
     }
 
