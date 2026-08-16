@@ -653,7 +653,7 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
                         paramsCard.translationY = 0f
                     }.start()
             }
-            paramsChevron.animate().rotation(if (paramsExpanded) 0f else 180f)
+            paramsChevron.animate().rotation(if (paramsExpanded) 180f else 0f)
                 .setDuration(200L).start()
         }
 

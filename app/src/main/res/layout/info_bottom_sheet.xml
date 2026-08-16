@@ -482,7 +482,7 @@
                 android:textSize="@dimen/sheet_section_text_size"
                 android:textStyle="bold" />
 
-            <!-- 箭头紧跟标题文字（iOS 风格），收起时朝上、展开时朝下 -->
+            <!-- 箭头紧跟标题文字（iOS 风格），收起时朝下、展开时朝上 -->
             <ImageView
                 android:id="@+id/params_chevron"
                 android:layout_width="20dp"
@@ -491,7 +491,7 @@
                 android:layout_marginStart="6dp"
                 android:layout_toEndOf="@id/label_section_params"
                 android:contentDescription="@null"
-                android:rotation="180"
+                android:rotation="0"
                 android:src="@drawable/ic_chevron_down" />
         </RelativeLayout>
 
