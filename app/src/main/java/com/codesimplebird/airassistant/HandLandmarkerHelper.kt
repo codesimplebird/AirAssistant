@@ -727,8 +727,9 @@ class HandLandmarkerHelper(
     private fun vibrate(context: Context, doublePulse: Boolean) {
         try {
             val vibrator =
-                context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
-                    ?: return
+                androidx.core.content.ContextCompat.getSystemService(
+                    context, android.os.Vibrator::class.java
+                ) ?: return
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
                 val effect = if (doublePulse) {
                     android.os.VibrationEffect.createWaveform(

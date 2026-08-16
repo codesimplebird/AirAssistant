@@ -161,7 +161,6 @@ class GestureAccessibilityService : AccessibilityService() {
     private fun dispatchLongPress(source: GestureSource) {
         mainHandler.post {
             performTapAt(
-                source,
                 GestureSettings.longPressXPx(source).toFloat(),
                 GestureSettings.longPressYPx(source).toFloat(),
                 GestureSettings.longPressDurationMs(source)
@@ -310,7 +309,6 @@ class GestureAccessibilityService : AccessibilityService() {
      */
     private fun performTap(source: GestureSource, durationMs: Long) {
         performTapAt(
-            source,
             GestureSettings.clickXPx(source).toFloat(),
             GestureSettings.clickYPx(source).toFloat(),
             durationMs
@@ -320,7 +318,7 @@ class GestureAccessibilityService : AccessibilityService() {
     /**
      * 在指定像素坐标执行点击/长按。
      */
-    private fun performTapAt(source: GestureSource, x: Float, y: Float, durationMs: Long) {
+    private fun performTapAt(x: Float, y: Float, durationMs: Long) {
         val path = Path()
         path.moveTo(x, y)
 

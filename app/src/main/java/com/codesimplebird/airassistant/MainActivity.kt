@@ -37,6 +37,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.pm.PackageInfoCompat
 import android.net.Uri
 import java.io.File
 import android.provider.Settings
@@ -533,7 +534,7 @@ class MainActivity : AppCompatActivity() {
         // ── 诊断信息（版本 / 模型 / 相机 / 崩溃记录 + 导出日志） ──
         view.findViewById<TextView>(R.id.diag_version).text = try {
             val info = packageManager.getPackageInfo(packageName, 0)
-            getString(R.string.diag_version, info.versionName, info.versionCode)
+            getString(R.string.diag_version, info.versionName, PackageInfoCompat.getLongVersionCode(info))
         } catch (e: Exception) {
             ""
         }

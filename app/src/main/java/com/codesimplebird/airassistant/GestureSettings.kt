@@ -361,7 +361,6 @@ object GestureSettings {
         leftWaveAction = prefs.getInt(KEY_LEFT_WAVE_ACTION, DEFAULT_LEFT_WAVE_ACTION)
         // 旧版本按百分比存储：迁移为像素值（每个手势独立）
         val w = screenWidthPx()
-        val h = screenHeightPx()
         fun legacyPosPx(basePx: String, basePercent: String, s: GestureSource, default: Int): Int = when {
             prefs.contains(basePx + s.suffix) -> prefs.getInt(basePx + s.suffix, default)
             prefs.contains(basePx) -> prefs.getInt(basePx, default)

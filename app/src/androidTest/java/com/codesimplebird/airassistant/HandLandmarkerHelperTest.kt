@@ -126,7 +126,7 @@ class HandLandmarkerHelperTest {
 
         // Expecting one hand for this test case
         val actualCategories =
-            landmarkerResult!!.results.first().handednesses().first()
+            landmarkerResult!!.results.first().handedness().first()
 
         // Verify that the categories are not empty
         assert(actualCategories.isNotEmpty())
@@ -169,7 +169,7 @@ class HandLandmarkerHelperTest {
         // Average scores of all frames.
         val hashMap = HashMap<String, Pair<Float, Int>>()
         landmarkerResult!!.results.forEach { frameResult ->
-            frameResult.handednesses().first().forEach {
+            frameResult.handedness().first().forEach {
                 if (hashMap.containsKey(it.categoryName())) {
                     hashMap[it.categoryName()] = Pair(
                         hashMap[it.categoryName()]!!.first + it.score(),
@@ -227,7 +227,7 @@ class HandLandmarkerHelperTest {
 
         // Expecting one hand for this test case
         val actualCategories =
-            landmarkerResults!!.handednesses().first()
+            landmarkerResults!!.handedness().first()
 
         assert(actualCategories.isNotEmpty())
 
