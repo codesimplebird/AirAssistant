@@ -110,15 +110,11 @@
         </RelativeLayout>
 
         <!-- 手势状态卡：检测到的手势点亮（品牌橙 + 脉冲），其余保持灰 -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp">
-
         <LinearLayout
             android:id="@+id/gesture_status_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
             android:background="@drawable/bg_card_sheet_gesture"
             android:gravity="center"
             android:orientation="horizontal"
@@ -255,20 +251,6 @@
                     android:textSize="11sp" />
             </LinearLayout>
         </LinearLayout>
-
-        <!-- 推理耗时（状态卡右下角小字） -->
-        <TextView
-            android:id="@+id/inference_time_value"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom|end"
-            android:layout_marginEnd="12dp"
-            android:layout_marginBottom="8dp"
-            android:maxLines="1"
-            android:text="0ms"
-            android:textColor="@color/text_tertiary"
-            android:textSize="11sp" />
-        </FrameLayout>
 
         <!-- iOS 风格分组标题：手势控制 -->
         <RelativeLayout
@@ -462,7 +444,7 @@
         </LinearLayout>
 
 
-        <!-- iOS 风格分组标题：实时参数（点击展开/收起） -->
+        <!-- iOS 风格分组标题：实时参数（卡片式，点击展开/收起） -->
         <RelativeLayout
             android:id="@+id/params_header"
             android:layout_width="match_parent"
@@ -470,9 +452,13 @@
             android:layout_marginStart="4dp"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="2dp"
-            android:background="?attr/selectableItemBackground"
+            android:background="@drawable/bg_header_params"
             android:clickable="true"
-            android:focusable="true">
+            android:focusable="true"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp">
 
             <ImageView
                 android:id="@+id/section_icon_params"
@@ -484,6 +470,7 @@
                 app:tint="@color/section_icon_gray" />
 
             <TextView
+                android:id="@+id/label_section_params"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerVertical="true"
@@ -495,15 +482,17 @@
                 android:textSize="@dimen/sheet_section_text_size"
                 android:textStyle="bold" />
 
+            <!-- 箭头紧跟标题文字（iOS 风格），收起时朝上、展开时朝下 -->
             <ImageView
                 android:id="@+id/params_chevron"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_alignParentEnd="true"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:layout_centerVertical="true"
+                android:layout_marginStart="6dp"
+                android:layout_toEndOf="@id/label_section_params"
                 android:contentDescription="@null"
                 android:rotation="180"
-                android:src="@drawable/ic_chevron" />
+                android:src="@drawable/ic_chevron_down" />
         </RelativeLayout>
 
         <LinearLayout
@@ -516,6 +505,38 @@
             android:paddingTop="4dp"
             android:paddingBottom="4dp"
             android:visibility="gone">
+
+        <!-- 推理耗时（实时更新，随卡片展开显示） -->
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/bottom_sheet_default_row_margin">
+
+            <TextView
+                android:id="@+id/label_inference_time"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="4dp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="@string/label_inference_time"
+                android:textColor="@color/bottom_sheet_text_color"
+                android:textSize="@dimen/bottom_sheet_text_size" />
+
+            <TextView
+                android:id="@+id/inference_time_value"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:layout_centerVertical="true"
+                android:gravity="end"
+                android:maxLines="1"
+                android:minEms="@integer/bottom_sheet_control_text_min_ems"
+                android:text="0 ms"
+                android:textColor="@color/sheet_dark_accent"
+                android:textSize="@dimen/bottom_sheet_text_size" />
+        </RelativeLayout>
 
         <!-- ML confidence threshold adjustment row -->
         <RelativeLayout
