@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity() {
     /** 设置面板预加载专用 Handler：onResume 会清空 statusHandler，预加载不能与其共用 */
     private val settingsPreloadHandler = Handler(Looper.getMainLooper())
     private var lastAccessibilityConnected: Boolean? = null
+    var onDebugModeChanged: ((Boolean) -> Unit)? = null
 
     /** 设置面板分区 Tab（0=手势 1=高级 2=通用）；会话内保持，重开面板不重置 */
     private var settingsTab = 0
@@ -770,6 +771,11 @@ class MainActivity : AppCompatActivity() {
             R.string.label_hint_background,
             R.string.help_hint_background
         )
+        bindHelp(
+            R.id.help_show_debug_on_main,
+            R.string.label_show_debug_on_main,
+            R.string.help_show_debug_on_main
+        )
 
         // ── 手势操作（右挥/左挥开关 + 各自绑定操作方式） ──
         view.findViewById<SwitchCompat>(R.id.switch_right_wave).isChecked =
@@ -1296,6 +1302,14 @@ class MainActivity : AppCompatActivity() {
             .setOnCheckedChangeListener { _, checked ->
                 GestureSettings.updateVibrationEnabled(checked)
             }
+
+        view.findViewById<SwitchCompat>(R.id.switch_show_debug_on_main)?.let { sw ->
+            sw.isChecked = GestureSettings.showDebugOnMain
+            sw.setOnCheckedChangeListener { _, checked ->
+                GestureSettings.updateShowDebugOnMain(checked)
+                onDebugModeChanged?.invoke(checked)
+            }
+        }
 
         val performanceSpinner =
             view.findViewById<androidx.appcompat.widget.AppCompatSpinner>(R.id.spinner_performance_mode)

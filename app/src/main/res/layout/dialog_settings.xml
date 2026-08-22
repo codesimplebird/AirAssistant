@@ -2991,6 +2991,49 @@ android:popupBackground="@color/spinner_popup_bg"
                                 android:src="@drawable/ic_plus" />
                         </LinearLayout>
                     </RelativeLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/divider" />
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:id="@+id/label_show_debug_on_main"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
+                            android:text="@string/label_show_debug_on_main"
+                            android:textColor="@color/text_primary"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <ImageView
+                            android:id="@+id/help_show_debug_on_main"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="8dp"
+                            android:layout_toEndOf="@id/label_show_debug_on_main"
+                            android:contentDescription="@string/help_desc"
+                            android:padding="2dp"
+                            android:src="@drawable/ic_help_question"
+                            app:tint="@color/help_tint" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/switch_show_debug_on_main"
+                            style="@style/AppSwitch"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true" />
+                    </RelativeLayout>
                 </LinearLayout>
         </LinearLayout>
         </LinearLayout>

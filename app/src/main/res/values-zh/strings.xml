@@ -176,6 +176,8 @@
 
     <string name="quick_gesture_label">屏幕操作</string>
     <string name="quick_camera_label">相机画面</string>
+    <string name="label_show_debug_on_main">在主界面显示调试参数</string>
+    <string name="help_show_debug_on_main">开启后可在主界面底部面板展开查看并调节 MediaPipe 模型阈值、Delegate 与推理耗时等底层参数。</string>
 
     <string name="label_background_keep">后台运行</string>
     <string name="keep_battery_ok">电池优化：已加入白名单</string>

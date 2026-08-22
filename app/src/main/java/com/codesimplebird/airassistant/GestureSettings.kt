@@ -49,10 +49,12 @@ object GestureSettings {
     private const val KEY_LONGPRESS_Y_PX = "longpress_y_px"
     private const val KEY_LONGPRESS_DURATION_MS = "longpress_duration_ms"
     private const val KEY_POSITION_UNIT = "position_unit"
+    private const val KEY_SHOW_DEBUG_ON_MAIN = "show_debug_on_main"
     /** 旧版本（百分比存储）迁移用 key */
     private const val KEY_CLICK_X_PERCENT_LEGACY = "click_x_percent"
     private const val KEY_CLICK_Y_PERCENT_LEGACY = "click_y_percent"
 
+    const val DEFAULT_SHOW_DEBUG_ON_MAIN = false
     const val DEFAULT_GESTURE_ENABLED = true
     const val DEFAULT_ACTION_ENABLED = true
     const val DEFAULT_SWIPE_COOLDOWN_MS = 1000L
@@ -231,6 +233,10 @@ object GestureSettings {
     @Volatile
     var cameraPreviewEnabled: Boolean = DEFAULT_CAMERA_PREVIEW
 
+    /** 是否在主界面显示调试参数（默认关闭，保持极简沉浸 HUD） */
+    @Volatile
+    var showDebugOnMain: Boolean = DEFAULT_SHOW_DEBUG_ON_MAIN
+
     /** 右挥开关 */
     @Volatile
     var rightWaveEnabled: Boolean = DEFAULT_RIGHT_WAVE_ENABLED
@@ -331,6 +337,7 @@ object GestureSettings {
             positionUnitArr[src.ordinal] = legacyInt(KEY_POSITION_UNIT, src, DEFAULT_POSITION_UNIT)
         }
         cameraPreviewEnabled = prefs.getBoolean(KEY_CAMERA_PREVIEW, DEFAULT_CAMERA_PREVIEW)
+        showDebugOnMain = prefs.getBoolean(KEY_SHOW_DEBUG_ON_MAIN, DEFAULT_SHOW_DEBUG_ON_MAIN)
         rightWaveEnabled = prefs.getBoolean(KEY_RIGHT_WAVE_ENABLED, DEFAULT_RIGHT_WAVE_ENABLED)
         leftWaveEnabled = prefs.getBoolean(KEY_LEFT_WAVE_ENABLED, DEFAULT_LEFT_WAVE_ENABLED)
         pinchEnabled = prefs.getBoolean(KEY_PINCH_ENABLED, DEFAULT_PINCH_ENABLED)
@@ -526,6 +533,11 @@ object GestureSettings {
         save()
     }
 
+    fun updateShowDebugOnMain(enabled: Boolean) {
+        showDebugOnMain = enabled
+        save()
+    }
+
     fun updateRightWaveEnabled(enabled: Boolean) {
         rightWaveEnabled = enabled
         save()
@@ -648,6 +660,7 @@ object GestureSettings {
             .putBoolean(KEY_VIBRATION, vibrationEnabled)
             .putInt(KEY_THEME_MODE, themeMode)
             .putBoolean(KEY_CAMERA_PREVIEW, cameraPreviewEnabled)
+            .putBoolean(KEY_SHOW_DEBUG_ON_MAIN, showDebugOnMain)
             .putBoolean(KEY_RIGHT_WAVE_ENABLED, rightWaveEnabled)
             .putBoolean(KEY_LEFT_WAVE_ENABLED, leftWaveEnabled)
             .putBoolean(KEY_PINCH_ENABLED, pinchEnabled)

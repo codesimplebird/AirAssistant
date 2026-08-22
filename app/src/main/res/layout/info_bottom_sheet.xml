@@ -252,6 +252,14 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- 调试与高级参数容器（由「在主界面显示调试参数」设置项控制显隐） -->
+        <LinearLayout
+            android:id="@+id/debug_params_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
         <!-- iOS 风格分组标题：手势控制 -->
         <RelativeLayout
             android:layout_width="wrap_content"
@@ -873,5 +881,6 @@
             android:textColor="@android:color/white"
             app:backgroundTint="@color/mp_color_primary"
             app:cornerRadius="16dp" />
+        </LinearLayout>
     </androidx.appcompat.widget.LinearLayoutCompat>
 </androidx.core.widget.NestedScrollView>

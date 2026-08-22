@@ -182,6 +182,8 @@
 
     <string name="quick_gesture_label">Screen Actions</string>
     <string name="quick_camera_label">Camera</string>
+    <string name="label_show_debug_on_main">Show Debug Parameters on Main</string>
+    <string name="help_show_debug_on_main">When enabled, MediaPipe ML confidence thresholds, delegate selector, and inference stats can be viewed and adjusted from the main screen bottom panel.</string>
 
     <string name="label_background_keep">Background Running</string>
     <string name="keep_battery_ok">Battery optimization: whitelisted</string>

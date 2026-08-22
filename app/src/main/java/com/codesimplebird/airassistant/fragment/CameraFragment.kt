@@ -163,10 +163,17 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
             applyCameraPreviewState(false)
             HandGestureService.instance?.keepCameraAlive()
         }
+
+        // 监听调试参数显隐设置变更
+        (activity as? MainActivity)?.onDebugModeChanged = {
+            view?.post { applyDebugPanelVisibility() }
+        }
+        applyDebugPanelVisibility()
     }
 
     override fun onPause() {
         super.onPause()
+        (activity as? MainActivity)?.onDebugModeChanged = null
         LandmarkerManager.activeListener = null
         HandGestureService.onGestureToggle = null
         HandGestureService.onPreviewToggle = null
@@ -319,7 +326,9 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
             fragmentCameraBinding.bottomSheetLayout.root
         ) { v, insets ->
             val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            navBottomInsetPx = navBottom
             v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, navBottom)
+            applyDebugPanelVisibility()
             insets
         }
 
@@ -451,13 +460,11 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
 
         // 恢复上次面板状态（布局完成后设置，避免抢占布局）
         sheet.root.post {
-            behavior.setState(
-                if (prefsSheetExpanded) BottomSheetBehavior.STATE_EXPANDED
-                else BottomSheetBehavior.STATE_COLLAPSED
-            )
+            applyDebugPanelVisibility()
         }
 
         fun toggleSheet() {
+            if (!GestureSettings.showDebugOnMain) return
             when (sheetState) {
                 BottomSheetBehavior.STATE_EXPANDED ->
                     behavior.setState(BottomSheetBehavior.STATE_COLLAPSED)
@@ -488,6 +495,38 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
                 }
             }
             false
+        }
+    }
+
+    private var navBottomInsetPx: Int = 0
+
+    /**
+     * 根据设置项「在主界面显示调试参数」控制底部面板调试参数区的显隐：
+     * - showDebugOnMain == false (默认)：隐藏 debugParamsContainer、grabber、chevron，
+     *   底部面板保持为极简轻量 HUD 手势状态卡；禁用拖动展开。
+     * - showDebugOnMain == true：显示 debugParamsContainer，允许展开调节 MediaPipe 阈值。
+     */
+    fun applyDebugPanelVisibility() {
+        if (_fragmentCameraBinding == null) return
+        val sheet = fragmentCameraBinding.bottomSheetLayout
+        val showDebug = GestureSettings.showDebugOnMain
+        val behavior = BottomSheetBehavior.from(sheet.root)
+
+        sheet.debugParamsContainer.visibility = if (showDebug) View.VISIBLE else View.GONE
+        sheet.sheetGrabber.visibility = if (showDebug) View.VISIBLE else View.GONE
+        sheet.sheetHandle.visibility = if (showDebug) View.VISIBLE else View.GONE
+
+        behavior.isDraggable = showDebug
+        val density = resources.displayMetrics.density
+        if (!showDebug) {
+            // 纯净 HUD 模式：peekHeight 自适应手势卡片内容高度 + 导航栏高度
+            val hudHeightPx = (150 * density).toInt() + navBottomInsetPx
+            behavior.peekHeight = hudHeightPx
+            behavior.state = BottomSheetBehavior.STATE_COLLAPSED
+        } else {
+            behavior.peekHeight = resources.getDimensionPixelSize(R.dimen.bottom_sheet_peek_height) + navBottomInsetPx
+            behavior.state = if (prefsSheetExpanded) BottomSheetBehavior.STATE_EXPANDED
+                             else BottomSheetBehavior.STATE_COLLAPSED
         }
     }
 
