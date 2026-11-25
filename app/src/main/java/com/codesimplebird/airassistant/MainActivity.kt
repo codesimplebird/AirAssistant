@@ -64,6 +64,7 @@ class MainActivity : AppCompatActivity() {
     private val settingsPreloadHandler = Handler(Looper.getMainLooper())
     private var lastAccessibilityConnected: Boolean? = null
     var onDebugModeChanged: ((Boolean) -> Unit)? = null
+    var onHudOpacityChanged: (() -> Unit)? = null
 
     /** 设置面板分区 Tab（0=手势 1=高级 2=通用）；会话内保持，重开面板不重置 */
     private var settingsTab = 0
@@ -117,6 +118,8 @@ class MainActivity : AppCompatActivity() {
 
         // 主界面快捷开关：手势识别 / 相机画面（无需展开面板）
         bindQuickControls()
+        applyHudOpacity()
+        onHudOpacityChanged?.invoke()
 
         // 启动前台服务（只创建通知 + 悬浮窗，不绑定摄像头）
         HandGestureService.appInForeground = true
@@ -405,6 +408,14 @@ class MainActivity : AppCompatActivity() {
      * 右上角"设置"对话框：滑动参数（坐标/速度/方向）+ 高级设置（提示/悬浮窗/震动/语言）。
      * 形态：全高右侧面板，从右往左滑入（iOS 风格），宽约 85%，点击外部/返回键关闭。
      */
+    /** 将主界面悬浮 HUD 胶囊应用用户设置的透明度，并通知底部状态卡同步 */
+    private fun applyHudOpacity() {
+        val alpha = GestureSettings.hudOpacityPercent / 100f
+        activityMainBinding.topBrandPill.alpha = alpha
+        activityMainBinding.quickControls.alpha = alpha
+        onHudOpacityChanged?.invoke()
+    }
+
     private fun showSettingsDialog() {
         val view = ensureSettingsView()
         // 复用缓存视图：上次弹窗关闭后 view 仍挂在旧弹窗容器上，先解除父容器
@@ -417,11 +428,11 @@ class MainActivity : AppCompatActivity() {
         dialog.window?.setWindowAnimations(R.style.DialogAnimStyle)
         dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
         dialog.show()
-        // 独立圆角弹窗：四周留边距，四角大圆角清晰可见（非全高贴边面板）
+        // 独立圆角弹窗：居中对称留边距，四角大圆角清晰可见且横向空间充足
         dialog.window?.attributes = dialog.window?.attributes?.apply {
-            width = (resources.displayMetrics.widthPixels * 0.86f).toInt()
-            height = (resources.displayMetrics.heightPixels * 0.85f).toInt()
-            gravity = android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
+            width = (resources.displayMetrics.widthPixels * 0.92f).toInt()
+            height = (resources.displayMetrics.heightPixels * 0.86f).toInt()
+            gravity = android.view.Gravity.CENTER
         }
         bindSettingsDialog(view, dialog)
     }
@@ -1097,9 +1108,18 @@ class MainActivity : AppCompatActivity() {
         }
         switchSettingsTab(settingsTab)
 
-        // 各方向参数区：内容随该方向选择的操作联动
+        // 各方向参数区：内容随该方向选择的操作联动，同时更新折叠态动作摘要胶囊
+        fun actionLabelRes(action: Int): Int = when (action) {
+            GestureSettings.ACTION_SWIPE_DOWN -> R.string.segment_down
+            GestureSettings.ACTION_CLICK -> R.string.action_click
+            GestureSettings.ACTION_LONG_PRESS -> R.string.action_longpress
+            GestureSettings.ACTION_DRAG -> R.string.segment_drag
+            else -> R.string.segment_up
+        }
+
         fun refreshSectionVisibility(suffix: String, action: Int) {
             val s = "_$suffix"
+            view.findViewById<TextView>(idOf("badge_action", s))?.setText(actionLabelRes(action))
             val needSwipe = action == GestureSettings.ACTION_SWIPE_UP ||
                 action == GestureSettings.ACTION_SWIPE_DOWN
             val needClick = action == GestureSettings.ACTION_CLICK
@@ -1156,6 +1176,16 @@ class MainActivity : AppCompatActivity() {
                 view.findViewById(R.id.container_pinch_gesture),
                 GestureSettings.pinchEnabled
             )
+            view.findViewById<View>(R.id.badge_action_r)?.alpha =
+                if (GestureSettings.rightWaveEnabled) 1f else 0.45f
+            view.findViewById<View>(R.id.badge_action_l)?.alpha =
+                if (GestureSettings.leftWaveEnabled) 1f else 0.45f
+            view.findViewById<View>(R.id.badge_action_p)?.alpha =
+                if (GestureSettings.pinchEnabled) 1f else 0.45f
+            view.findViewById<View>(R.id.badge_action_f)?.alpha =
+                if (GestureSettings.fistEnabled) 1f else 0.45f
+            view.findViewById<View>(R.id.badge_action_m)?.alpha =
+                if (GestureSettings.palmEnabled) 1f else 0.45f
         }
 
         view.findViewById<SwitchCompat>(R.id.switch_right_wave)
@@ -1341,6 +1371,42 @@ class MainActivity : AppCompatActivity() {
         }
 
         // 语言下拉框：选择后立即生效并记住选择（选项固定「中文 / English」）
+        val hudOpacityValue = view.findViewById<TextView>(R.id.hud_opacity_value)
+        val hudOpacityMinus = view.findViewById<View>(R.id.hud_opacity_minus)
+        val hudOpacityPlus = view.findViewById<View>(R.id.hud_opacity_plus)
+        if (hudOpacityValue != null && hudOpacityMinus != null && hudOpacityPlus != null) {
+            fun renderHudOpacity() {
+                hudOpacityValue.text = "${GestureSettings.hudOpacityPercent}%"
+            }
+            fun pulseOpacity() {
+                hudOpacityValue.animate().cancel()
+                hudOpacityValue.scaleX = 1.15f
+                hudOpacityValue.scaleY = 1.15f
+                hudOpacityValue.animate().scaleX(1f).scaleY(1f).setDuration(140L).start()
+            }
+            renderHudOpacity()
+            attachPressScale(hudOpacityMinus)
+            attachPressScale(hudOpacityPlus)
+            hudOpacityMinus.setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                GestureSettings.updateHudOpacityPercent(
+                    GestureSettings.hudOpacityPercent - GestureSettings.STEP_HUD_OPACITY_PERCENT
+                )
+                renderHudOpacity()
+                pulseOpacity()
+                applyHudOpacity()
+            }
+            hudOpacityPlus.setOnClickListener {
+                it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                GestureSettings.updateHudOpacityPercent(
+                    GestureSettings.hudOpacityPercent + GestureSettings.STEP_HUD_OPACITY_PERCENT
+                )
+                renderHudOpacity()
+                pulseOpacity()
+                applyHudOpacity()
+            }
+        }
+
         val languageSpinner =
             view.findViewById<androidx.appcompat.widget.AppCompatSpinner>(R.id.spinner_language)
         languageSpinner.setSelection(

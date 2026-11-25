@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="220dp"
+    android:height="220dp"
+    android:viewportWidth="220"
+    android:viewportHeight="220">
+    <!-- 左上角标 -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,34 L4,16 Q4,4 16,4 L34,4"
+        android:strokeColor="#66FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+    <!-- 右上角标 -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M186,4 L204,4 Q216,4 216,16 L216,34"
+        android:strokeColor="#66FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+    <!-- 左下角标 -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M4,186 L4,204 Q4,216 16,216 L34,216"
+        android:strokeColor="#66FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+    <!-- 右下角标 -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M186,216 L204,216 Q216,216 216,204 L216,186"
+        android:strokeColor="#66FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.5" />
+</vector>

@@ -322,6 +322,65 @@ android:popupBackground="@color/spinner_popup_bg"
                             android:layout_height="wrap_content"
                             android:layout_centerVertical="true"
                             android:layout_marginStart="4dp"
+                            android:text="@string/label_hud_opacity"
+                            android:textColor="@color/text_primary"
+                            android:maxLines="1"
+                            android:ellipsize="end"
+                            android:textSize="15sp" />
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_alignParentEnd="true"
+                            android:layout_centerVertical="true"
+                            android:background="@drawable/bg_stepper"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="2dp">
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/hud_opacity_minus"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_minus" />
+
+                            <TextView
+                                android:id="@+id/hud_opacity_value"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center"
+                                android:minWidth="46dp"
+                                android:textColor="@color/brand_orange_deep"
+                                android:textSize="14sp"
+                                android:textStyle="bold" />
+
+                            <androidx.appcompat.widget.AppCompatImageButton
+                                android:id="@+id/hud_opacity_plus"
+                                android:layout_width="34dp"
+                                android:layout_height="34dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:padding="7dp"
+                                android:src="@drawable/ic_plus" />
+                        </LinearLayout>
+                    </RelativeLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@color/divider" />
+
+                    <RelativeLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="4dp"
                             android:text="@string/label_language"
                     android:textColor="@color/text_primary"
                     android:maxLines="1"

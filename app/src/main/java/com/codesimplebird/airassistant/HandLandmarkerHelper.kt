@@ -17,7 +17,10 @@ package com.codesimplebird.airassistant
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.RectF
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.SystemClock
@@ -50,22 +53,84 @@ class HandLandmarkerHelper(
     // this listener is only used when running in RunningMode.LIVE_STREAM
     val handLandmarkerHelperListener: LandmarkerListener? = null
     ) {
-    private val waveDetector = WaveDetector()
-    private val pinchDetector = PinchDetector()
-    private val fistDetector = StaticGestureDetector()
-    private val palmDetector = StaticGestureDetector()
-    private var lastDebounceNotifyTime = 0L
+    private val coordinatorConfig = object : GestureCoordinator.Config {
+        override val gestureEnabled: Boolean get() = GestureSettings.gestureEnabled
+        override val actionEnabled: Boolean get() = GestureSettings.actionEnabled
+        override val rightWaveEnabled: Boolean get() = GestureSettings.rightWaveEnabled
+        override val leftWaveEnabled: Boolean get() = GestureSettings.leftWaveEnabled
+        override val pinchEnabled: Boolean get() = GestureSettings.pinchEnabled
+        override val fistEnabled: Boolean get() = GestureSettings.fistEnabled
+        override val palmEnabled: Boolean get() = GestureSettings.palmEnabled
+        override val rightWaveAction: Int get() = GestureSettings.rightWaveAction
+        override val leftWaveAction: Int get() = GestureSettings.leftWaveAction
+        override val pinchAction: Int get() = GestureSettings.pinchAction
+        override val fistAction: Int get() = GestureSettings.fistAction
+        override val palmAction: Int get() = GestureSettings.palmAction
+        override val swipeCooldownMs: Long get() = GestureSettings.swipeCooldownMs
+        override val waveMinDistance: Float get() = GestureSettings.waveMinDistance
+        override val waveMinSpeed: Float get() = GestureSettings.waveMinSpeed
+        override val pinchThreshold: Float get() = GestureSettings.pinchThreshold
+    }
 
-    /** 拖拽状态：捏合按住并移动时进入 */
-    private var dragActive = false
-    private var dragLastMoveTime = 0L
-    private var dragLastX = 0f
-    private var dragLastY = 0f
+    private val coordinatorCallbacks = object : GestureCoordinator.Callbacks {
+        override fun isDispatcherReady(): Boolean = actionDispatcher?.isReady() == true
+
+        override fun execute(source: GestureSource, action: Int) {
+            Log.d(TAG, "GESTURE -> dispatch($source, action=$action)")
+            actionDispatcher?.execute(source, action)
+        }
+
+        override fun dragStart(x: Float, y: Float) {
+            Log.d(TAG, "DRAG -> start ($x,$y)")
+            actionDispatcher?.dragStart(x, y)
+        }
+
+        override fun dragMove(x: Float, y: Float) {
+            actionDispatcher?.dragMove(x, y)
+        }
+
+        override fun dragEnd(x: Float, y: Float) {
+            Log.d(TAG, "DRAG -> end ($x,$y)")
+            actionDispatcher?.dragEnd(x, y)
+        }
+
+        override fun onWaveDetected(
+            direction: WaveDetector.Direction,
+            effective: Boolean,
+            reason: String
+        ) {
+            handLandmarkerHelperListener?.onGestureDetected(direction, effective, reason)
+        }
+
+        override fun onPinchDetected(effective: Boolean, reason: String) {
+            handLandmarkerHelperListener?.onPinchDetected(effective, reason)
+        }
+
+        override fun onStaticGestureDetected(
+            gesture: StaticGesture,
+            effective: Boolean,
+            reason: String
+        ) {
+            handLandmarkerHelperListener?.onStaticGestureDetected(gesture, effective, reason)
+        }
+
+        override fun onFeedbackVibrate(effective: Boolean) {
+            if (GestureSettings.vibrationEnabled) {
+                vibrate(context, doublePulse = !effective)
+            }
+        }
+    }
+
+    private val gestureCoordinator = GestureCoordinator(coordinatorConfig, coordinatorCallbacks)
 
         // For this example this needs to be a var so it can be reset on changes.
     // If the Hand Landmarker will not change, a lazy val would be preferable.
     private var handLandmarker: HandLandmarker? = null
     private var reusableBitmapBuffer: Bitmap? = null
+    private val rotatedBitmapPool = arrayOfNulls<Bitmap>(ROTATED_POOL_SIZE)
+    private var rotatedPoolIndex = 0
+    private val bitmapDrawPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val transformRect = RectF()
 
     init {
         setupHandLandmarker()
@@ -74,6 +139,8 @@ class HandLandmarkerHelper(
     fun clearHandLandmarker() {
         handLandmarker?.close()
         handLandmarker = null
+        reusableBitmapBuffer = null
+        rotatedBitmapPool.fill(null)
     }
 
     // Return running status of HandLandmarkerHelper
@@ -208,11 +275,9 @@ class HandLandmarkerHelper(
                 )
             }
         }
-        // 每帧新建旋转位图：MediaPipe LIVE_STREAM 异步读取像素，复用缓冲可能破坏处理中的帧
-        val rotatedBitmap = Bitmap.createBitmap(
-            bitmapBuffer, 0, 0, bitmapBuffer.width, bitmapBuffer.height,
-            matrix, true
-        )
+        // 环形缓冲池复用旋转位图：MediaPipe LIVE_STREAM 异步读取像素，
+        // 3 帧轮转避免覆盖处理中的帧，同时消除每帧 createBitmap 的内存分配与 GC 抖动
+        val rotatedBitmap = drawTransformedBitmap(bitmapBuffer, matrix)
 
         val mpImage = BitmapImageBuilder(rotatedBitmap).build()
 
@@ -366,145 +431,33 @@ class HandLandmarkerHelper(
         val finishTimeMs = SystemClock.uptimeMillis()
         val inferenceTime = finishTimeMs - result.timestampMs()
         if (result.landmarks().isNotEmpty()) {
-
             val hand = result.landmarks()[0]
+            val palmX = (hand[0].x() + hand[5].x() + hand[9].x() + hand[13].x() + hand[17].x()) / 5f
+            val screen = screenSize()
+            val dragX = (hand[9].x() * screen.width).coerceIn(0f, screen.width - 1f)
+            val dragY = (hand[9].y() * screen.height).coerceIn(0f, screen.height - 1f)
+            val needStatic = !gestureCoordinator.isDragActive && GestureSettings.gestureEnabled
+            val isFist = needStatic && GestureSettings.fistEnabled &&
+                HandPoseClassifier.isFist(hand, GestureSettings.fistBendRatio)
+            val isOpenPalm = needStatic && GestureSettings.palmEnabled &&
+                HandPoseClassifier.isOpenPalm(hand, GestureSettings.palmExtendRatio)
 
-
-            val palmX =
-                (
-                        hand[0].x() +
-                                hand[5].x() +
-                                hand[9].x() +
-                                hand[13].x() +
-                                hand[17].x()
-                        ) / 5f
-
-
-            // 静态手势（握拳/张掌）优先检测：姿态激活期间抑制捏合与挥手，
-            // 避免"握拳时拇指食指必然贴近"导致捏合误触发 / 握拳被跳过。
-            // 拖拽进行中不检测静态手势，防止张掌误触发中断拖拽。
-            val static = if (dragActive) {
-                StaticResult(
-                    StaticGestureDetector.State.NONE,
-                    StaticGestureDetector.State.NONE
-                )
-            } else {
-                detectStaticGestures(hand)
-            }
-            if (static.active) {
-                pinchDetector.reset()
-                waveDetector.reset()
-            }
-
-            val pinch = if (GestureSettings.pinchEnabled && !static.active) {
-                // 阈值每次读取，设置页修改后立即生效
-                pinchDetector.pinchThreshold = GestureSettings.pinchThreshold
-                pinchDetector.detect(
+            gestureCoordinator.processFrame(
+                GestureCoordinator.HandInput(
+                    palmX = palmX,
                     thumbTipX = hand[4].x(),
                     thumbTipY = hand[4].y(),
                     indexTipX = hand[8].x(),
                     indexTipY = hand[8].y(),
-                    palmWidth = distance(hand[5].x(), hand[5].y(), hand[17].x(), hand[17].y())
+                    palmWidth = distance(hand[5].x(), hand[5].y(), hand[17].x(), hand[17].y()),
+                    dragX = dragX,
+                    dragY = dragY,
+                    isFist = isFist,
+                    isOpenPalm = isOpenPalm
                 )
-            } else {
-                pinchDetector.reset()
-                // 捏合被禁用/被静态手势抢占时，先收尾可能进行中的拖拽，避免 stroke 悬挂
-                if (dragActive) {
-                    endDrag(dragLastX, dragLastY)
-                }
-                PinchDetector.Result(PinchDetector.State.NONE, Float.POSITIVE_INFINITY)
-            }
-            if (pinch.state != PinchDetector.State.NONE) {
-                waveDetector.reset()
-                if (GestureSettings.pinchAction == GestureSettings.ACTION_DRAG) {
-                    handlePinchDrag(pinch.state, hand[9])
-                } else {
-                    handlePinch(pinch.state)
-                }
-            }
-
-            // 滑动间隔（冷却）由 GestureSettings 控制：上一次滑动后该时间内
-            // 忽略新的挥手检测，防止收手回滑触发反向滑动
-            if (pinch.state == PinchDetector.State.NONE && !static.active && !dragActive) {
-                waveDetector.debounceMs = GestureSettings.swipeCooldownMs
-                // 幅度/速度阈值每次读取，设置页修改后立即生效
-                waveDetector.minDistance = GestureSettings.waveMinDistance
-                waveDetector.minSpeed = GestureSettings.waveMinSpeed
-                val wave = waveDetector.detect(palmX)
-
-                if (wave.state == WaveDetector.State.DETECTED ||
-                    wave.state == WaveDetector.State.DEBOUNCED
-                ) {
-                    val direction = wave.direction
-                    // 方向开关关闭时：该方向完全忽略（不检测、不提示、不参与冷却），
-                    // 并清空挥手轨迹与冷却，避免关闭方向污染另一方向。
-                    val directionEnabled = when (direction) {
-                        WaveDetector.Direction.RIGHT -> GestureSettings.rightWaveEnabled
-                        WaveDetector.Direction.LEFT -> GestureSettings.leftWaveEnabled
-                        else -> true
-                    }
-                    if (!directionEnabled) {
-                        waveDetector.reset()
-                    } else {
-                        var effective = false
-                        var reason = ""
-                        when (wave.state) {
-                            WaveDetector.State.DEBOUNCED -> {
-                                val now = SystemClock.uptimeMillis()
-                                if (now - lastDebounceNotifyTime >= DEBOUNCE_NOTIFY_INTERVAL_MS) {
-                                    lastDebounceNotifyTime = now
-                                    reason = "cooldown"
-                                }
-                            }
-                            WaveDetector.State.DETECTED -> {
-                                when {
-                                    // 总开关关闭：识别完全静默（不提示不执行，省电）
-                                    !GestureSettings.gestureEnabled -> waveDetector.reset()
-                                    !GestureSettings.actionEnabled -> reason = "action_disabled"
-                                    actionDispatcher?.isReady() != true -> reason = "accessibility_off"
-                                    else -> {
-                                        effective = true
-                                        // 每个方向独立绑定操作：0=上滑 1=下滑 2=点击 3=长按
-                                        val source = if (direction == WaveDetector.Direction.RIGHT) {
-                                            GestureSource.RIGHT_WAVE
-                                        } else {
-                                            GestureSource.LEFT_WAVE
-                                        }
-                                        val action = when (direction) {
-                                            WaveDetector.Direction.RIGHT -> GestureSettings.rightWaveAction
-                                            WaveDetector.Direction.LEFT -> GestureSettings.leftWaveAction
-                                            else -> GestureSettings.ACTION_SWIPE_UP
-                                        }
-                                        Log.d(TAG, "WAVE -> dispatch($source, action=$action)")
-                                        actionDispatcher?.execute(source, action)
-                                    }
-                                }
-                            }
-                            else -> {}
-                        }
-                        if (effective || reason.isNotEmpty()) {
-                            if (GestureSettings.vibrationEnabled) {
-                                // 生效=短震一下；未生效=连续两下
-                                vibrate(context, doublePulse = !effective)
-                            }
-                            handLandmarkerHelperListener?.onGestureDetected(
-                                direction, effective, reason
-                            )
-                        }
-                    }
-                }
-            }
+            )
         } else {
-            pinchDetector.reset()
-            waveDetector.reset()
-            fistDetector.reset()
-            palmDetector.reset()
-            if (dragActive) {
-                // 手消失：用最后已知位置结束拖拽，避免 stroke 悬挂
-                dragActive = false
-                Log.d(TAG, "DRAG -> end (hand lost, $dragLastX,$dragLastY)")
-                actionDispatcher?.dragEnd(dragLastX, dragLastY)
-            }
+            gestureCoordinator.processFrame(null)
         }
         handLandmarkerHelperListener?.onResults(
             ResultBundle(
@@ -536,82 +489,28 @@ class HandLandmarkerHelper(
         }
     }
 
-    private fun handlePinch(state: PinchDetector.State) {
-        var effective = false
-        var reason = ""
-        when (state) {
-            PinchDetector.State.DEBOUNCED -> reason = "cooldown"
-            PinchDetector.State.RELEASED -> when {
-                // 总开关关闭：识别完全静默（不提示不执行）
-                !GestureSettings.gestureEnabled || !GestureSettings.pinchEnabled -> return
-                !GestureSettings.actionEnabled -> reason = "action_disabled"
-                actionDispatcher?.isReady() != true -> reason = "accessibility_off"
-                else -> {
-                    effective = true
-                    Log.d(TAG, "PINCH -> dispatch(action=${GestureSettings.pinchAction})")
-                    actionDispatcher?.execute(GestureSource.PINCH, GestureSettings.pinchAction)
-                }
+    private fun drawTransformedBitmap(source: Bitmap, matrix: Matrix): Bitmap {
+        transformRect.set(0f, 0f, source.width.toFloat(), source.height.toFloat())
+        matrix.mapRect(transformRect)
+        val outWidth = kotlin.math.round(transformRect.width()).toInt().coerceAtLeast(1)
+        val outHeight = kotlin.math.round(transformRect.height()).toInt().coerceAtLeast(1)
+        val slot = rotatedPoolIndex
+        rotatedPoolIndex = (rotatedPoolIndex + 1) % ROTATED_POOL_SIZE
+        val existing = rotatedBitmapPool[slot]
+        val target = if (existing != null && !existing.isRecycled &&
+            existing.width == outWidth && existing.height == outHeight
+        ) {
+            existing
+        } else {
+            Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888).also {
+                rotatedBitmapPool[slot] = it
             }
-            else -> return
         }
-        if (effective || reason.isNotEmpty()) {
-            if (GestureSettings.vibrationEnabled) {
-                vibrate(context, doublePulse = !effective)
-            }
-            handLandmarkerHelperListener?.onPinchDetected(effective, reason)
+        val drawMatrix = Matrix(matrix).apply {
+            postTranslate(-transformRect.left, -transformRect.top)
         }
-    }
-
-    /**
-     * 拖拽模式（捏合操作=拖动）：
-     * 捏合进入 → 按下（stroke 开始）；捏合保持 → 跟随手移动（continueStroke）；
-     * 捏合释放 → 抬起（stroke 结束）。
-     */
-    private fun handlePinchDrag(state: PinchDetector.State, palmCenter: NormalizedLandmark) {
-        val dragX = (palmCenter.x() * screenSize().width).coerceIn(0f, screenSize().width - 1f)
-        val dragY = (palmCenter.y() * screenSize().height).coerceIn(0f, screenSize().height - 1f)
-        // 开关关闭或服务断开时：先收尾进行中的拖拽，再忽略新输入
-        if (!GestureSettings.gestureEnabled || !GestureSettings.pinchEnabled) {
-            endDrag(dragLastX, dragLastY)
-            return
-        }
-        if (actionDispatcher?.isReady() != true) {
-            endDrag(dragLastX, dragLastY)
-            return
-        }
-        when (state) {
-            PinchDetector.State.PINCHING -> {
-                val now = SystemClock.uptimeMillis()
-                if (!dragActive) {
-                    dragActive = true
-                    dragLastX = dragX
-                    dragLastY = dragY
-                    dragLastMoveTime = now
-                    Log.d(TAG, "DRAG -> start ($dragX,$dragY)")
-                    actionDispatcher?.dragStart(dragX, dragY)
-                } else if (now - dragLastMoveTime >= DRAG_MOVE_INTERVAL_MS) {
-                    dragLastMoveTime = now
-                    dragLastX = dragX
-                    dragLastY = dragY
-                    actionDispatcher?.dragMove(dragX, dragY)
-                }
-            }
-            PinchDetector.State.RELEASED,
-            PinchDetector.State.DEBOUNCED,
-            PinchDetector.State.NONE -> endDrag(dragX, dragY)
-        }
-    }
-
-    /** 结束拖拽：关闭 stroke、复位状态、震动与生效反馈（幂等） */
-    private fun endDrag(x: Float, y: Float) {
-        if (!dragActive) return
-        dragActive = false
-        Log.d(TAG, "DRAG -> end ($x,$y)")
-        actionDispatcher?.dragEnd(x, y)
-        if (GestureSettings.vibrationEnabled) {
-            vibrate(context, doublePulse = false)
-        }
-        handLandmarkerHelperListener?.onPinchDetected(true, "")
+        Canvas(target).drawBitmap(source, drawMatrix, bitmapDrawPaint)
+        return target
     }
 
     /**
@@ -621,101 +520,17 @@ class HandLandmarkerHelper(
     @Volatile
     var actionDispatcher: GestureActionDispatcher? = null
 
-    /**
-     * 静态手势（握拳/张掌）检测（每帧一次）：返回握拳/张掌当前状态。
-     * 姿态激活（HOLDING/TRIGGERED/DEBOUNCED）时由调用方抑制捏合与挥手。
-     */
-    private fun detectStaticGestures(hand: List<NormalizedLandmark>): StaticResult {
-        // 总开关关闭：静态识别完全静默（检测器复位，不提示不执行）
-        if (!GestureSettings.gestureEnabled) {
-            fistDetector.reset()
-            palmDetector.reset()
-            return StaticResult(StaticGestureDetector.State.NONE, StaticGestureDetector.State.NONE)
-        }
-        val fistState = if (GestureSettings.fistEnabled) {
-            // 阈值每次读取，设置页修改后立即生效
-            fistDetector.detect(
-                HandPoseClassifier.isFist(hand, GestureSettings.fistBendRatio)
-            )
-        } else {
-            fistDetector.reset()
-            StaticGestureDetector.State.NONE
-        }
-        val palmState = if (GestureSettings.palmEnabled) {
-            palmDetector.detect(
-                HandPoseClassifier.isOpenPalm(hand, GestureSettings.palmExtendRatio)
-            )
-        } else {
-            palmDetector.reset()
-            StaticGestureDetector.State.NONE
-        }
-        when (fistState) {
-            StaticGestureDetector.State.TRIGGERED -> handleStaticGesture(
-                StaticGesture.FIST, GestureSettings.fistAction,
-                effective = GestureSettings.gestureEnabled && GestureSettings.actionEnabled &&
-                    actionDispatcher?.isReady() == true,
-                reason = staticNotAppliedReason()
-            )
-            StaticGestureDetector.State.DEBOUNCED -> handleStaticGesture(
-                StaticGesture.FIST, GestureSettings.fistAction, effective = false, reason = "cooldown"
-            )
-            else -> {}
-        }
-        when (palmState) {
-            StaticGestureDetector.State.TRIGGERED -> handleStaticGesture(
-                StaticGesture.PALM, GestureSettings.palmAction,
-                effective = GestureSettings.gestureEnabled && GestureSettings.actionEnabled &&
-                    actionDispatcher?.isReady() == true,
-                reason = staticNotAppliedReason()
-            )
-            StaticGestureDetector.State.DEBOUNCED -> handleStaticGesture(
-                StaticGesture.PALM, GestureSettings.palmAction, effective = false, reason = "cooldown"
-            )
-            else -> {}
-        }
-        return StaticResult(fistState, palmState)
-    }
-
-    /** 静态手势未生效原因（与挥手/捏合保持一致的判断顺序） */
-    private fun staticNotAppliedReason(): String = when {
-        !GestureSettings.gestureEnabled -> "disabled"
-        !GestureSettings.actionEnabled -> "action_disabled"
-        actionDispatcher?.isReady() != true -> "accessibility_off"
-        else -> ""
-    }
-
-    data class StaticResult(
-        val fist: StaticGestureDetector.State,
-        val palm: StaticGestureDetector.State
-    ) {
-        val active: Boolean
-            get() = fist != StaticGestureDetector.State.NONE ||
-                palm != StaticGestureDetector.State.NONE
-    }
-
-    private fun handleStaticGesture(
-        gesture: StaticGesture,
-        action: Int,
-        effective: Boolean,
-        reason: String
-    ) {
-        waveDetector.reset()
-        if (effective) {
-            val source = if (gesture == StaticGesture.FIST) {
-                GestureSource.FIST
-            } else {
-                GestureSource.PALM
-            }
-            Log.d(TAG, "${gesture.name} -> dispatch(action=$action)")
-            actionDispatcher?.execute(source, action)
-        }
-        if (GestureSettings.vibrationEnabled) {
-            vibrate(context, doublePulse = !effective)
-        }
-        handLandmarkerHelperListener?.onStaticGestureDetected(gesture, effective, reason)
-    }
-
     private fun screenSize(): android.util.Size {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            try {
+                val wm = context.getSystemService(android.view.WindowManager::class.java)
+                if (wm != null) {
+                    val bounds = wm.currentWindowMetrics.bounds
+                    return android.util.Size(bounds.width(), bounds.height())
+                }
+            } catch (_: Exception) {
+            }
+        }
         val dm = context.resources.displayMetrics
         return android.util.Size(dm.widthPixels, dm.heightPixels)
     }
@@ -757,12 +572,6 @@ class HandLandmarkerHelper(
         const val TAG = "HandLandmarkerHelper"
         private const val MP_HAND_LANDMARKER_TASK = "hand_landmarker.task"
 
-        /** 冷却提示节流间隔：收手回滑期间避免每帧重复提示/震动 */
-        private const val DEBOUNCE_NOTIFY_INTERVAL_MS = 400L
-
-        /** 拖拽 move 派发最小间隔：与无障碍 stroke 段时长一致，避免事件堆积 */
-        private const val DRAG_MOVE_INTERVAL_MS = 100L
-
         const val DELEGATE_CPU = 0
         const val DELEGATE_GPU = 1
         const val DEFAULT_HAND_DETECTION_CONFIDENCE = 0.5F
@@ -774,6 +583,9 @@ class HandLandmarkerHelper(
 
         /** 全局模型创建锁 */
         private val CREATION_LOCK = Any()
+
+        /** LIVE_STREAM 旋转位图环形缓冲数量 */
+        private const val ROTATED_POOL_SIZE = 3
     }
 
     data class ResultBundle(

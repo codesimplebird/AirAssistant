@@ -168,12 +168,17 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         (activity as? MainActivity)?.onDebugModeChanged = {
             view?.post { applyDebugPanelVisibility() }
         }
+        (activity as? MainActivity)?.onHudOpacityChanged = {
+            view?.post { applyHudOpacity() }
+        }
         applyDebugPanelVisibility()
+        applyHudOpacity()
     }
 
     override fun onPause() {
         super.onPause()
         (activity as? MainActivity)?.onDebugModeChanged = null
+        (activity as? MainActivity)?.onHudOpacityChanged = null
         LandmarkerManager.activeListener = null
         HandGestureService.onGestureToggle = null
         HandGestureService.onPreviewToggle = null
@@ -206,13 +211,19 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
     ) {
         // 手势状态卡点亮（识别到即点亮，与动作是否执行无关）
         if (direction != WaveDetector.Direction.NONE) {
-            pulseGestureStatus(
-                if (direction == WaveDetector.Direction.RIGHT) {
-                    R.id.gesture_status_icon_r to R.id.gesture_status_label_r
-                } else {
-                    R.id.gesture_status_icon_l to R.id.gesture_status_label_l
-                }
-            )
+            if (direction == WaveDetector.Direction.RIGHT) {
+                pulseGestureStatus(
+                    R.id.gesture_status_icon_r,
+                    R.id.gesture_status_label_r,
+                    R.id.gesture_status_chip_r
+                )
+            } else {
+                pulseGestureStatus(
+                    R.id.gesture_status_icon_l,
+                    R.id.gesture_status_label_l,
+                    R.id.gesture_status_chip_l
+                )
+            }
         }
         if (!GestureSettings.showHint) return
         val host = activity as? MainActivity ?: return
@@ -225,7 +236,11 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
     }
 
     override fun onPinchDetected(effective: Boolean, reason: String) {
-        pulseGestureStatus(R.id.gesture_status_icon_p to R.id.gesture_status_label_p)
+        pulseGestureStatus(
+            R.id.gesture_status_icon_p,
+            R.id.gesture_status_label_p,
+            R.id.gesture_status_chip_p
+        )
         if (!GestureSettings.showHint) return
         val host = activity as? MainActivity ?: return
         host.runOnUiThread {
@@ -239,13 +254,19 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         effective: Boolean,
         reason: String
     ) {
-        pulseGestureStatus(
-            if (gesture == HandLandmarkerHelper.StaticGesture.FIST) {
-                R.id.gesture_status_icon_f to R.id.gesture_status_label_f
-            } else {
-                R.id.gesture_status_icon_m to R.id.gesture_status_label_m
-            }
-        )
+        if (gesture == HandLandmarkerHelper.StaticGesture.FIST) {
+            pulseGestureStatus(
+                R.id.gesture_status_icon_f,
+                R.id.gesture_status_label_f,
+                R.id.gesture_status_chip_f
+            )
+        } else {
+            pulseGestureStatus(
+                R.id.gesture_status_icon_m,
+                R.id.gesture_status_label_m,
+                R.id.gesture_status_chip_m
+            )
+        }
         if (!GestureSettings.showHint) return
         val host = activity as? MainActivity ?: return
         host.runOnUiThread {
@@ -262,27 +283,31 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
     private val statusResetHandler = Handler(Looper.getMainLooper())
     private val statusResetTasks = HashMap<Int, Runnable>()
 
-    /** 手势状态卡点亮：图标/文字品牌橙 + 缩放脉冲，1.6s 后恢复灰色（连续触发重置计时） */
-    private fun pulseGestureStatus(ids: Pair<Int, Int>) {
+    /** 手势状态卡点亮：图标/文字/徽章底托品牌橙 + 缩放脉冲，1.6s 后恢复默认态（连续触发重置计时） */
+    private fun pulseGestureStatus(iconId: Int, labelId: Int, chipId: Int) {
         view?.post {
-            val icon = view?.findViewById<ImageView>(ids.first) ?: return@post
-            val label = view?.findViewById<TextView>(ids.second) ?: return@post
+            val icon = view?.findViewById<ImageView>(iconId) ?: return@post
+            val label = view?.findViewById<TextView>(labelId) ?: return@post
+            val chip = view?.findViewById<View>(chipId)
             val orange = ThemeStyler.highlightColor(GestureSettings.themeMode)
             val gray = ContextCompat.getColor(requireContext(), R.color.text_secondary)
-            statusResetTasks[ids.first]?.let(statusResetHandler::removeCallbacks)
+            statusResetTasks[iconId]?.let(statusResetHandler::removeCallbacks)
+            chip?.animate()?.cancel()
+            chip?.setBackgroundResource(R.drawable.bg_gesture_chip_active)
             icon.animate().cancel()
             icon.alpha = 1f
             icon.setColorFilter(orange)
             label.setTextColor(orange)
-            icon.animate().scaleX(0.7f).scaleY(0.7f).setDuration(100L).withEndAction {
-                icon.animate().scaleX(1f).scaleY(1f)
+            (chip ?: icon).animate().scaleX(0.86f).scaleY(0.86f).setDuration(90L).withEndAction {
+                (chip ?: icon).animate().scaleX(1f).scaleY(1f)
                     .setDuration(220L).setInterpolator(OvershootInterpolator(2f)).start()
             }.start()
             val reset = Runnable {
                 icon.clearColorFilter()
                 label.setTextColor(gray)
+                chip?.setBackgroundResource(R.drawable.bg_gesture_chip_idle)
             }
-            statusResetTasks[ids.first] = reset
+            statusResetTasks[iconId] = reset
             statusResetHandler.postDelayed(reset, 1600L)
         }
     }
@@ -375,14 +400,16 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
                 helper.maxNumHands = viewModel.currentMaxHands
                 handLandmarkerHelper = helper
                 view?.post {
-                    fragmentCameraBinding.modelLoading.visibility = View.GONE
+                    _fragmentCameraBinding?.modelLoading?.visibility = View.GONE
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Model initialization failed", e)
                 AppLog.e("Model initialization failed", e)
                 view?.post {
-                    fragmentCameraBinding.modelLoading.visibility = View.GONE
-                    showModelErrorDialog()
+                    _fragmentCameraBinding?.modelLoading?.visibility = View.GONE
+                    if (isAdded) {
+                        showModelErrorDialog()
+                    }
                 }
             }
         }
@@ -419,6 +446,7 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         // 仅设 expandedOffset 会被 Behavior 忽略，必须同时限制面板高度）
         sheet.root.post {
             val parentH = (sheet.root.parent as? View)?.height
+                ?.takeIf { it > 0 }
                 ?: resources.displayMetrics.heightPixels
             val sheetH = (parentH * 0.8f).toInt()
             val lp = sheet.root.layoutParams
@@ -528,6 +556,12 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
             behavior.state = if (prefsSheetExpanded) BottomSheetBehavior.STATE_EXPANDED
                              else BottomSheetBehavior.STATE_COLLAPSED
         }
+    }
+
+    /** 同步主界面底部手势状态卡的不透明度 */
+    fun applyHudOpacity() {
+        val binding = _fragmentCameraBinding ?: return
+        binding.bottomSheetLayout.root.alpha = GestureSettings.hudOpacityPercent / 100f
     }
 
     private fun initBottomSheetControls() {

@@ -12,6 +12,8 @@
     <color name="app_background">#101014</color>
     <color name="surface_card">#1E1E26</color>
     <color name="surface_soft">#282830</color>
+    <color name="hud_pill_bg">#E61E1E26</color>
+    <color name="hud_pill_stroke">#26FFFFFF</color>
     <color name="divider">#33333C</color>
     <color name="text_primary">#F2F2F7</color>
     <color name="text_section">#A6A6B2</color>
@@ -27,6 +29,7 @@
     <color name="brand_orange">#FF8A2A</color>
     <color name="ripple_gray">#33FFFFFF</color>
     <color name="section_icon_gray">#FF8FA3B8</color>
+    <color name="section_icon_blue">#FF60A5FA</color>
     <color name="spinner_popup_bg">#2A2A33</color>
 
     <color name="toolbar_background">#1E1E26</color>

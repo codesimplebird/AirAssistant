@@ -141,6 +141,9 @@
     <string name="label_camera_preview">相机画面</string>
     <string name="camera_preview_off">相机画面已关闭</string>
     <string name="camera_preview_off_hint">后台隔空手势识别继续运行</string>
+    <string name="camera_off_status_badge">后台识别运行中</string>
+    <string name="camera_off_power_tip">省电模式已生效 · 挥手与捏合手势仍可正常触发</string>
+    <string name="label_hud_opacity">HUD 透明度</string>
 
     <string name="label_gesture_action_section">手势操作</string>
     <string name="tab_gesture">手势动作</string>

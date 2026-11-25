@@ -35,6 +35,21 @@
             android:src="@drawable/ic_help_question"
             app:tint="@color/help_tint" />
 
+        <TextView
+            android:id="@+id/badge_action_f"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="8dp"
+            android:layout_toStartOf="@id/switch_fist"
+            android:background="@drawable/bg_pill"
+            android:paddingStart="9dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="3dp"
+            android:textColor="@color/text_section"
+            android:textSize="11sp"
+            android:textStyle="bold" />
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switch_fist"
             style="@style/AppSwitch"
@@ -786,6 +801,21 @@ android:popupBackground="@color/spinner_popup_bg"
             android:src="@drawable/ic_help_question"
             app:tint="@color/help_tint" />
 
+        <TextView
+            android:id="@+id/badge_action_m"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="8dp"
+            android:layout_toStartOf="@id/switch_palm"
+            android:background="@drawable/bg_pill"
+            android:paddingStart="9dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="3dp"
+            android:textColor="@color/text_section"
+            android:textSize="11sp"
+            android:textStyle="bold" />
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switch_palm"
             style="@style/AppSwitch"

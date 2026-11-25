@@ -9,8 +9,11 @@ import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Matrix
+import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.RectF
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -105,6 +108,13 @@ class HandGestureService : Service(), androidx.lifecycle.LifecycleOwner {
 
     private var cameraProvider: ProcessCameraProvider? = null
     private var isCameraBound = false
+
+    private var reusableRenderBytes: ByteArray? = null
+    private var renderSrcBitmap: Bitmap? = null
+    private val orientedBitmaps = arrayOfNulls<Bitmap>(2)
+    private var orientedBufferIndex = 0
+    private val renderPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val renderTransformRect = RectF()
 
     private val mainHandler = Handler(android.os.Looper.getMainLooper())
     private var backgroundToast: Toast? = null
@@ -287,6 +297,9 @@ class HandGestureService : Service(), androidx.lifecycle.LifecycleOwner {
         cameraProvider = null
         isCameraBound = false
         removeFloatingWindow()
+        reusableRenderBytes = null
+        renderSrcBitmap = null
+        orientedBitmaps.fill(null)
     }
 
     // ─── 内部实现 ────────────────────────────────────────
@@ -359,13 +372,15 @@ class HandGestureService : Service(), androidx.lifecycle.LifecycleOwner {
                 // 悬浮窗默认关闭：关闭时不做任何像素复制/渲染
                 var renderBytes: ByteArray? = null
                 if (GestureSettings.floatingWindowEnabled &&
-                    frameCounter % RENDER_EVERY_N_FRAMES == 0L
+                    frameIndex % RENDER_EVERY_N_FRAMES == 0L
                 ) {
                     val buffer = imageProxy.planes[0].buffer
-                    renderBytes = ByteArray(buffer.remaining()).also {
-                        buffer.get(it)
-                        buffer.rewind() // detectLiveStream 内部会重新读取该 buffer
-                    }
+                    val needed = buffer.remaining()
+                    val bytes = reusableRenderBytes?.takeIf { it.size == needed }
+                        ?: ByteArray(needed).also { reusableRenderBytes = it }
+                    buffer.get(bytes)
+                    buffer.rewind() // detectLiveStream 内部会重新读取该 buffer
+                    renderBytes = bytes
                 }
 
                 // 手势检测（内部会关闭 imageProxy）
@@ -420,28 +435,41 @@ class HandGestureService : Service(), androidx.lifecycle.LifecycleOwner {
     }
 
     /**
-     * 用保存的字节副本渲染帧到悬浮窗（避免消费 ImageProxy buffer）
+     * 用保存的字节副本渲染帧到悬浮窗（避免消费 ImageProxy buffer），
+     * 复用源位图与双缓冲目标位图，减少后台渲染时的内存抖动。
      */
     private fun renderFrameFromBytes(bytes: ByteArray, width: Int, height: Int, rotationDegrees: Int) {
         try {
-            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            bitmap.copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(bytes))
+            val src = renderSrcBitmap?.takeIf {
+                !it.isRecycled && it.width == width && it.height == height
+            } ?: Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).also {
+                renderSrcBitmap = it
+            }
+            src.copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(bytes))
 
             // 和推理输入保持一致：先按 ImageProxy 旋转，再做前置镜像。
             val matrix = Matrix().apply {
                 postRotate(rotationDegrees.toFloat())
-                postScale(-1f, 1f, bitmap.width.toFloat(), bitmap.height.toFloat())
+                postScale(-1f, 1f, width.toFloat(), height.toFloat())
             }
-            val oriented = Bitmap.createBitmap(
-                bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true
-            )
-            if (oriented !== bitmap) bitmap.recycle()
+            renderTransformRect.set(0f, 0f, width.toFloat(), height.toFloat())
+            matrix.mapRect(renderTransformRect)
+            val outWidth = kotlin.math.round(renderTransformRect.width()).toInt().coerceAtLeast(1)
+            val outHeight = kotlin.math.round(renderTransformRect.height()).toInt().coerceAtLeast(1)
+            matrix.postTranslate(-renderTransformRect.left, -renderTransformRect.top)
+
+            val slot = orientedBufferIndex
+            orientedBufferIndex = 1 - orientedBufferIndex
+            val oriented = orientedBitmaps[slot]?.takeIf {
+                !it.isRecycled && it.width == outWidth && it.height == outHeight
+            } ?: Bitmap.createBitmap(outWidth, outHeight, Bitmap.Config.ARGB_8888).also {
+                orientedBitmaps[slot] = it
+            }
+            Canvas(oriented).drawBitmap(src, matrix, renderPaint)
 
             mainHandler.post {
                 if (::overlayView.isInitialized && floatingWindowAttached) {
                     overlayView.setImageBitmap(oriented)
-                } else if (!oriented.isRecycled) {
-                    oriented.recycle()
                 }
             }
         } catch (e: Exception) {

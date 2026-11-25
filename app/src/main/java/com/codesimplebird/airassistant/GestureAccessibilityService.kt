@@ -202,7 +202,10 @@ class GestureAccessibilityService : AccessibilityService() {
         dragElapsedMs = DRAG_SEGMENT_MS
         dragLastX = x
         dragLastY = y
-        dispatch(GestureDescription.Builder().addStroke(stroke).build(), "dragStart")
+        if (!dispatch(GestureDescription.Builder().addStroke(stroke).build(), "dragStart")) {
+            dragStroke = null
+            dragElapsedMs = 0L
+        }
     }
 
     private fun performDragMove(x: Float, y: Float) {
@@ -216,7 +219,10 @@ class GestureAccessibilityService : AccessibilityService() {
         dragElapsedMs += DRAG_SEGMENT_MS
         dragLastX = x
         dragLastY = y
-        dispatch(GestureDescription.Builder().addStroke(next).build(), "dragMove")
+        if (!dispatch(GestureDescription.Builder().addStroke(next).build(), "dragMove")) {
+            dragStroke = null
+            dragElapsedMs = 0L
+        }
     }
 
     private fun performDragEnd(x: Float, y: Float) {

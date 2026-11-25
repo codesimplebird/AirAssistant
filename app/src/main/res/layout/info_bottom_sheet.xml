@@ -15,6 +15,7 @@
 -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/bottom_sheet_layout"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -24,8 +25,6 @@
     android:layout_marginBottom="6dp"
     android:background="@drawable/bg_bottom_sheet_rounded"
     android:elevation="16dp"
-    android:gravity="center_horizontal"
-    android:orientation="vertical"
     android:padding="@dimen/bottom_sheet_padding"
     app:behavior_hideable="false"
     app:behavior_peekHeight="@dimen/bottom_sheet_peek_height"
@@ -118,8 +117,10 @@
             android:background="@drawable/bg_card_sheet_gesture"
             android:gravity="center"
             android:orientation="horizontal"
-            android:paddingTop="14dp"
-            android:paddingBottom="14dp">
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp">
 
             <LinearLayout
                 android:id="@+id/gesture_status_r"
@@ -129,13 +130,21 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:id="@+id/gesture_status_icon_r"
-                    android:src="@drawable/ic_gesture_swipe_right"
-                    app:tint="@color/status_icon_idle" />
+                <FrameLayout
+                    android:id="@+id/gesture_status_chip_r"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_gesture_chip_idle">
+
+                    <ImageView
+                        android:id="@+id/gesture_status_icon_r"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_gesture_swipe_right"
+                        app:tint="@color/status_icon_idle" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/gesture_status_label_r"
@@ -155,13 +164,21 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:id="@+id/gesture_status_icon_l"
-                    android:src="@drawable/ic_gesture_swipe_left"
-                    app:tint="@color/status_icon_idle" />
+                <FrameLayout
+                    android:id="@+id/gesture_status_chip_l"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_gesture_chip_idle">
+
+                    <ImageView
+                        android:id="@+id/gesture_status_icon_l"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_gesture_swipe_left"
+                        app:tint="@color/status_icon_idle" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/gesture_status_label_l"
@@ -181,13 +198,21 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:id="@+id/gesture_status_icon_p"
-                    android:src="@drawable/ic_gesture_pinch"
-                    app:tint="@color/status_icon_idle" />
+                <FrameLayout
+                    android:id="@+id/gesture_status_chip_p"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_gesture_chip_idle">
+
+                    <ImageView
+                        android:id="@+id/gesture_status_icon_p"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_gesture_pinch"
+                        app:tint="@color/status_icon_idle" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/gesture_status_label_p"
@@ -207,13 +232,21 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:id="@+id/gesture_status_icon_f"
-                    android:src="@drawable/ic_gesture_fist"
-                    app:tint="@color/status_icon_idle" />
+                <FrameLayout
+                    android:id="@+id/gesture_status_chip_f"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_gesture_chip_idle">
+
+                    <ImageView
+                        android:id="@+id/gesture_status_icon_f"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_gesture_fist"
+                        app:tint="@color/status_icon_idle" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/gesture_status_label_f"
@@ -233,13 +266,21 @@
                 android:gravity="center"
                 android:orientation="vertical">
 
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:contentDescription="@null"
-                    android:id="@+id/gesture_status_icon_m"
-                    android:src="@drawable/ic_gesture_palm"
-                    app:tint="@color/status_icon_idle" />
+                <FrameLayout
+                    android:id="@+id/gesture_status_chip_m"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_gesture_chip_idle">
+
+                    <ImageView
+                        android:id="@+id/gesture_status_icon_m"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_gesture_palm"
+                        app:tint="@color/status_icon_idle" />
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/gesture_status_label_m"
@@ -336,7 +377,7 @@
                 style="@style/AppSwitch"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentRight="true"
+                android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true" />
         </RelativeLayout>
 
@@ -377,7 +418,7 @@
                 style="@style/AppSwitch"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentRight="true"
+                android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true" />
         </RelativeLayout>
 
@@ -416,7 +457,7 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentRight="true"
+                android:layout_alignParentEnd="true"
                 android:background="@drawable/bg_stepper_dark"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -536,12 +577,12 @@
                 android:id="@+id/inference_time_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentRight="true"
+                android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
                 android:gravity="end"
                 android:maxLines="1"
                 android:minEms="@integer/bottom_sheet_control_text_min_ems"
-                android:text="0 ms"
+                tools:text="0 ms"
                 android:textColor="@color/sheet_dark_accent"
                 android:textSize="@dimen/bottom_sheet_text_size" />
         </RelativeLayout>
@@ -581,7 +622,7 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentRight="true"
+                android:layout_alignParentEnd="true"
                 android:background="@drawable/bg_stepper_dark"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -648,7 +689,7 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentRight="true"
+                android:layout_alignParentEnd="true"
                 android:background="@drawable/bg_stepper_dark"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -715,7 +756,7 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentRight="true"
+                android:layout_alignParentEnd="true"
                 android:background="@drawable/bg_stepper_dark"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -783,7 +824,7 @@
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentRight="true"
+                android:layout_alignParentEnd="true"
                 android:background="@drawable/bg_stepper_dark"
                 android:gravity="center"
                 android:orientation="horizontal"
@@ -850,7 +891,7 @@
                 android:id="@+id/spinner_delegate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignParentRight="true"
+                android:layout_alignParentEnd="true"
                 android:entries="@array/delegate_spinner_titles"
                 android:minWidth="@dimen/bottom_sheet_spinner_delegate_min_width"
                 android:spinnerMode="dropdown"

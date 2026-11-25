@@ -144,6 +144,9 @@
     <string name="label_camera_preview">Camera Preview</string>
     <string name="camera_preview_off">Camera preview is off</string>
     <string name="camera_preview_off_hint">Air gesture control keeps running in background</string>
+    <string name="camera_off_status_badge">Background recognition active</string>
+    <string name="camera_off_power_tip">Power-saving mode · Wave &amp; pinch gestures stay active</string>
+    <string name="label_hud_opacity">HUD Opacity</string>
 
     <string name="label_gesture_action_section">Gesture Actions</string>
     <string name="tab_gesture">Actions</string>

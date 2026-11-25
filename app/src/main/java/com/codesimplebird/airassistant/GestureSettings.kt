@@ -27,6 +27,7 @@ object GestureSettings {
     private const val KEY_SWIPE_END_Y_PERCENT = "swipe_end_y_percent"
     private const val KEY_SWIPE_DURATION_MS = "swipe_duration_ms"
     private const val KEY_CAMERA_PREVIEW = "camera_preview"
+    private const val KEY_HUD_OPACITY_PERCENT = "hud_opacity_percent"
     private const val KEY_RIGHT_WAVE_ENABLED = "right_wave_enabled"
     private const val KEY_LEFT_WAVE_ENABLED = "left_wave_enabled"
     private const val KEY_RIGHT_WAVE_ACTION = "right_wave_action"
@@ -55,6 +56,10 @@ object GestureSettings {
     private const val KEY_CLICK_Y_PERCENT_LEGACY = "click_y_percent"
 
     const val DEFAULT_SHOW_DEBUG_ON_MAIN = false
+    const val DEFAULT_HUD_OPACITY_PERCENT = 90
+    const val MIN_HUD_OPACITY_PERCENT = 50
+    const val MAX_HUD_OPACITY_PERCENT = 100
+    const val STEP_HUD_OPACITY_PERCENT = 10
     const val DEFAULT_GESTURE_ENABLED = true
     const val DEFAULT_ACTION_ENABLED = true
     const val DEFAULT_SWIPE_COOLDOWN_MS = 1000L
@@ -237,6 +242,10 @@ object GestureSettings {
     @Volatile
     var showDebugOnMain: Boolean = DEFAULT_SHOW_DEBUG_ON_MAIN
 
+    /** 主界面悬浮 HUD 不透明度百分比（50~100%，默认 90%） */
+    @Volatile
+    var hudOpacityPercent: Int = DEFAULT_HUD_OPACITY_PERCENT
+
     /** 右挥开关 */
     @Volatile
     var rightWaveEnabled: Boolean = DEFAULT_RIGHT_WAVE_ENABLED
@@ -338,6 +347,9 @@ object GestureSettings {
         }
         cameraPreviewEnabled = prefs.getBoolean(KEY_CAMERA_PREVIEW, DEFAULT_CAMERA_PREVIEW)
         showDebugOnMain = prefs.getBoolean(KEY_SHOW_DEBUG_ON_MAIN, DEFAULT_SHOW_DEBUG_ON_MAIN)
+        hudOpacityPercent = prefs.getInt(
+            KEY_HUD_OPACITY_PERCENT, DEFAULT_HUD_OPACITY_PERCENT
+        ).coerceIn(MIN_HUD_OPACITY_PERCENT, MAX_HUD_OPACITY_PERCENT)
         rightWaveEnabled = prefs.getBoolean(KEY_RIGHT_WAVE_ENABLED, DEFAULT_RIGHT_WAVE_ENABLED)
         leftWaveEnabled = prefs.getBoolean(KEY_LEFT_WAVE_ENABLED, DEFAULT_LEFT_WAVE_ENABLED)
         pinchEnabled = prefs.getBoolean(KEY_PINCH_ENABLED, DEFAULT_PINCH_ENABLED)
@@ -437,54 +449,78 @@ object GestureSettings {
         return (currentPx + delta * step).coerceIn(0, axisMaxPx)
     }
 
+    private fun saveBoolean(key: String, value: Boolean) {
+        appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit()?.putBoolean(key, value)?.apply()
+    }
+
+    private fun saveInt(key: String, value: Int) {
+        appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit()?.putInt(key, value)?.apply()
+    }
+
+    private fun saveLong(key: String, value: Long) {
+        appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit()?.putLong(key, value)?.apply()
+    }
+
+    private fun saveFloat(key: String, value: Float) {
+        appContext?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            ?.edit()?.putFloat(key, value)?.apply()
+    }
+
     fun updateGestureEnabled(enabled: Boolean) {
         gestureEnabled = enabled
-        save()
+        saveBoolean(KEY_GESTURE_ENABLED, enabled)
     }
 
     fun updateActionEnabled(enabled: Boolean) {
         actionEnabled = enabled
-        save()
+        saveBoolean(KEY_ACTION_ENABLED, enabled)
     }
 
     fun updateSwipeCooldownMs(ms: Long) {
-        swipeCooldownMs = ms.coerceIn(MIN_SWIPE_COOLDOWN_MS, MAX_SWIPE_COOLDOWN_MS)
-        save()
+        val value = ms.coerceIn(MIN_SWIPE_COOLDOWN_MS, MAX_SWIPE_COOLDOWN_MS)
+        swipeCooldownMs = value
+        saveLong(KEY_SWIPE_COOLDOWN_MS, value)
     }
 
     fun updateShowHint(enabled: Boolean) {
         showHint = enabled
-        save()
+        saveBoolean(KEY_SHOW_HINT, enabled)
     }
 
     fun updateHintInBackground(enabled: Boolean) {
         hintInBackground = enabled
-        save()
+        saveBoolean(KEY_HINT_IN_BACKGROUND, enabled)
     }
 
     fun updateHintDurationMs(ms: Long) {
-        hintDurationMs = ms.coerceIn(MIN_HINT_DURATION_MS, MAX_HINT_DURATION_MS)
-        save()
+        val value = ms.coerceIn(MIN_HINT_DURATION_MS, MAX_HINT_DURATION_MS)
+        hintDurationMs = value
+        saveLong(KEY_HINT_DURATION_MS, value)
     }
 
     fun updateFloatingWindowEnabled(enabled: Boolean) {
         floatingWindowEnabled = enabled
-        save()
+        saveBoolean(KEY_FLOATING_WINDOW, enabled)
     }
 
     fun updateVibrationEnabled(enabled: Boolean) {
         vibrationEnabled = enabled
-        save()
+        saveBoolean(KEY_VIBRATION, enabled)
     }
 
     fun updateThemeMode(mode: Int) {
-        themeMode = mode.coerceIn(THEME_LIGHT, THEME_CYBER)
-        save()
+        val value = mode.coerceIn(THEME_LIGHT, THEME_CYBER)
+        themeMode = value
+        saveInt(KEY_THEME_MODE, value)
     }
 
     fun updatePerformanceMode(mode: Int) {
-        performanceMode = mode.coerceIn(PERFORMANCE_AUTO, PERFORMANCE_HIGH_RESPONSE)
-        save()
+        val value = mode.coerceIn(PERFORMANCE_AUTO, PERFORMANCE_HIGH_RESPONSE)
+        performanceMode = value
+        saveInt(KEY_PERFORMANCE_MODE, value)
     }
 
     fun updateThermalStatus(status: Int) {
@@ -509,143 +545,170 @@ object GestureSettings {
             thermalStatus >= THERMAL_STATUS_SEVERE
 
     @Synchronized fun updateSwipeXPercent(s: GestureSource, percent: Int) {
-        swipeXPercentArr[s.ordinal] = percent.coerceIn(MIN_SWIPE_X_PERCENT, MAX_SWIPE_X_PERCENT)
-        save()
+        val value = percent.coerceIn(MIN_SWIPE_X_PERCENT, MAX_SWIPE_X_PERCENT)
+        swipeXPercentArr[s.ordinal] = value
+        saveInt(KEY_SWIPE_X_PERCENT + s.suffix, value)
     }
 
     @Synchronized fun updateSwipeStartYPercent(s: GestureSource, percent: Int) {
-        swipeStartYPercentArr[s.ordinal] = percent.coerceIn(MIN_SWIPE_START_Y_PERCENT, MAX_SWIPE_START_Y_PERCENT)
-        save()
+        val value = percent.coerceIn(MIN_SWIPE_START_Y_PERCENT, MAX_SWIPE_START_Y_PERCENT)
+        swipeStartYPercentArr[s.ordinal] = value
+        saveInt(KEY_SWIPE_START_Y_PERCENT + s.suffix, value)
     }
 
     @Synchronized fun updateSwipeEndYPercent(s: GestureSource, percent: Int) {
-        swipeEndYPercentArr[s.ordinal] = percent.coerceIn(MIN_SWIPE_END_Y_PERCENT, MAX_SWIPE_END_Y_PERCENT)
-        save()
+        val value = percent.coerceIn(MIN_SWIPE_END_Y_PERCENT, MAX_SWIPE_END_Y_PERCENT)
+        swipeEndYPercentArr[s.ordinal] = value
+        saveInt(KEY_SWIPE_END_Y_PERCENT + s.suffix, value)
     }
 
     @Synchronized fun updateSwipeDurationMs(s: GestureSource, ms: Long) {
-        swipeDurationMsArr[s.ordinal] = ms.coerceIn(MIN_SWIPE_DURATION_MS, MAX_SWIPE_DURATION_MS)
-        save()
+        val value = ms.coerceIn(MIN_SWIPE_DURATION_MS, MAX_SWIPE_DURATION_MS)
+        swipeDurationMsArr[s.ordinal] = value
+        saveLong(KEY_SWIPE_DURATION_MS + s.suffix, value)
     }
 
     fun updateCameraPreviewEnabled(enabled: Boolean) {
         cameraPreviewEnabled = enabled
-        save()
+        saveBoolean(KEY_CAMERA_PREVIEW, enabled)
     }
 
     fun updateShowDebugOnMain(enabled: Boolean) {
         showDebugOnMain = enabled
-        save()
+        saveBoolean(KEY_SHOW_DEBUG_ON_MAIN, enabled)
+    }
+
+    fun updateHudOpacityPercent(percent: Int) {
+        val value = percent.coerceIn(MIN_HUD_OPACITY_PERCENT, MAX_HUD_OPACITY_PERCENT)
+        hudOpacityPercent = value
+        saveInt(KEY_HUD_OPACITY_PERCENT, value)
     }
 
     fun updateRightWaveEnabled(enabled: Boolean) {
         rightWaveEnabled = enabled
-        save()
+        saveBoolean(KEY_RIGHT_WAVE_ENABLED, enabled)
     }
 
     fun updateLeftWaveEnabled(enabled: Boolean) {
         leftWaveEnabled = enabled
-        save()
+        saveBoolean(KEY_LEFT_WAVE_ENABLED, enabled)
     }
 
     fun updatePinchEnabled(enabled: Boolean) {
         pinchEnabled = enabled
-        save()
+        saveBoolean(KEY_PINCH_ENABLED, enabled)
     }
 
     fun updatePinchAction(action: Int) {
-        pinchAction = action.coerceIn(0, ACTION_DRAG)
-        save()
+        val value = action.coerceIn(0, ACTION_DRAG)
+        pinchAction = value
+        saveInt(KEY_PINCH_ACTION, value)
     }
 
     fun updateFistEnabled(enabled: Boolean) {
         fistEnabled = enabled
-        save()
+        saveBoolean(KEY_FIST_ENABLED, enabled)
     }
 
     fun updateFistAction(action: Int) {
-        fistAction = action.coerceIn(0, ACTION_LONG_PRESS)
-        save()
+        val value = action.coerceIn(0, ACTION_LONG_PRESS)
+        fistAction = value
+        saveInt(KEY_FIST_ACTION, value)
     }
 
     fun updatePalmEnabled(enabled: Boolean) {
         palmEnabled = enabled
-        save()
+        saveBoolean(KEY_PALM_ENABLED, enabled)
     }
 
     fun updatePalmAction(action: Int) {
-        palmAction = action.coerceIn(0, ACTION_LONG_PRESS)
-        save()
+        val value = action.coerceIn(0, ACTION_LONG_PRESS)
+        palmAction = value
+        saveInt(KEY_PALM_ACTION, value)
     }
 
     fun updateFistBendRatio(value: Float) {
-        fistBendRatio = value.coerceIn(MIN_FIST_BEND_RATIO, MAX_FIST_BEND_RATIO)
-        save()
+        val v = value.coerceIn(MIN_FIST_BEND_RATIO, MAX_FIST_BEND_RATIO)
+        fistBendRatio = v
+        saveFloat(KEY_FIST_BEND_RATIO, v)
     }
 
     fun updatePalmExtendRatio(value: Float) {
-        palmExtendRatio = value.coerceIn(MIN_PALM_EXTEND_RATIO, MAX_PALM_EXTEND_RATIO)
-        save()
+        val v = value.coerceIn(MIN_PALM_EXTEND_RATIO, MAX_PALM_EXTEND_RATIO)
+        palmExtendRatio = v
+        saveFloat(KEY_PALM_EXTEND_RATIO, v)
     }
 
     fun updateWaveMinDistance(value: Float) {
-        waveMinDistance = value.coerceIn(MIN_WAVE_MIN_DISTANCE, MAX_WAVE_MIN_DISTANCE)
-        save()
+        val v = value.coerceIn(MIN_WAVE_MIN_DISTANCE, MAX_WAVE_MIN_DISTANCE)
+        waveMinDistance = v
+        saveFloat(KEY_WAVE_MIN_DISTANCE, v)
     }
 
     fun updateWaveMinSpeed(value: Float) {
-        waveMinSpeed = value.coerceIn(MIN_WAVE_MIN_SPEED, MAX_WAVE_MIN_SPEED)
-        save()
+        val v = value.coerceIn(MIN_WAVE_MIN_SPEED, MAX_WAVE_MIN_SPEED)
+        waveMinSpeed = v
+        saveFloat(KEY_WAVE_MIN_SPEED, v)
     }
 
     fun updatePinchThreshold(value: Float) {
-        pinchThreshold = value.coerceIn(MIN_PINCH_THRESHOLD, MAX_PINCH_THRESHOLD)
-        save()
+        val v = value.coerceIn(MIN_PINCH_THRESHOLD, MAX_PINCH_THRESHOLD)
+        pinchThreshold = v
+        saveFloat(KEY_PINCH_THRESHOLD, v)
     }
 
     fun updateRightWaveAction(action: Int) {
-        rightWaveAction = action.coerceIn(0, 3)
-        save()
+        val value = action.coerceIn(0, 3)
+        rightWaveAction = value
+        saveInt(KEY_RIGHT_WAVE_ACTION, value)
     }
 
     fun updateLeftWaveAction(action: Int) {
-        leftWaveAction = action.coerceIn(0, 3)
-        save()
+        val value = action.coerceIn(0, 3)
+        leftWaveAction = value
+        saveInt(KEY_LEFT_WAVE_ACTION, value)
     }
 
     @Synchronized fun updateClickXPx(s: GestureSource, px: Int) {
-        clickXPxArr[s.ordinal] = px.coerceIn(0, screenWidthPx())
-        save()
+        val value = px.coerceIn(0, screenWidthPx())
+        clickXPxArr[s.ordinal] = value
+        saveInt(KEY_CLICK_X_PX + s.suffix, value)
     }
 
     @Synchronized fun updateClickYPx(s: GestureSource, px: Int) {
-        clickYPxArr[s.ordinal] = px.coerceIn(0, screenHeightPx())
-        save()
+        val value = px.coerceIn(0, screenHeightPx())
+        clickYPxArr[s.ordinal] = value
+        saveInt(KEY_CLICK_Y_PX + s.suffix, value)
     }
 
     @Synchronized fun updateLongPressXPx(s: GestureSource, px: Int) {
-        longPressXPxArr[s.ordinal] = px.coerceIn(0, screenWidthPx())
-        save()
+        val value = px.coerceIn(0, screenWidthPx())
+        longPressXPxArr[s.ordinal] = value
+        saveInt(KEY_LONGPRESS_X_PX + s.suffix, value)
     }
 
     @Synchronized fun updateLongPressYPx(s: GestureSource, px: Int) {
-        longPressYPxArr[s.ordinal] = px.coerceIn(0, screenHeightPx())
-        save()
+        val value = px.coerceIn(0, screenHeightPx())
+        longPressYPxArr[s.ordinal] = value
+        saveInt(KEY_LONGPRESS_Y_PX + s.suffix, value)
     }
 
     @Synchronized fun updatePositionUnit(s: GestureSource, unit: Int) {
-        positionUnitArr[s.ordinal] = unit.coerceIn(0, 1)
-        save()
+        val value = unit.coerceIn(0, 1)
+        positionUnitArr[s.ordinal] = value
+        saveInt(KEY_POSITION_UNIT + s.suffix, value)
     }
 
     @Synchronized fun updateLongPressDurationMs(s: GestureSource, ms: Long) {
-        longPressDurationMsArr[s.ordinal] = ms.coerceIn(
+        val value = ms.coerceIn(
             MIN_LONGPRESS_DURATION_MS, MAX_LONGPRESS_DURATION_MS
         )
-        save()
+        longPressDurationMsArr[s.ordinal] = value
+        saveLong(KEY_LONGPRESS_DURATION_MS + s.suffix, value)
     }
 
-    private fun save() {
+    /** 全量保存所有参数（主要用于跨版本迁移或全量重置） */
+    fun save() {
         val edit = appContext
             ?.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             ?.edit()
@@ -661,6 +724,7 @@ object GestureSettings {
             .putInt(KEY_THEME_MODE, themeMode)
             .putBoolean(KEY_CAMERA_PREVIEW, cameraPreviewEnabled)
             .putBoolean(KEY_SHOW_DEBUG_ON_MAIN, showDebugOnMain)
+            .putInt(KEY_HUD_OPACITY_PERCENT, hudOpacityPercent)
             .putBoolean(KEY_RIGHT_WAVE_ENABLED, rightWaveEnabled)
             .putBoolean(KEY_LEFT_WAVE_ENABLED, leftWaveEnabled)
             .putBoolean(KEY_PINCH_ENABLED, pinchEnabled)
