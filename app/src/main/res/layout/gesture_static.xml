@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 鎻℃嫵/寮犳帉鎵嬪娍璁剧疆锛堜粠 dialog_settings.xml 鎷嗗嚭锛岄檷浣?viewBinding 鏋勯€犲櫒鍙傛暟锛?-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <!-- 鎻℃嫵鎵嬪娍锛氬洓鎸囨彙鎷充繚鎸佺墖鍒昏Е鍙戜竴娆℃搷浣?-->
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="48dp">
@@ -65,7 +63,6 @@
         android:layout_marginStart="14dp"
         android:background="@color/divider" />
 
-    <!-- 鎻℃嫵鎿嶄綔鍒嗘锛堢伆搴曟绾у尯锛屾湭寮€鍚椂闅愯棌锛?-->
     <LinearLayout
         android:id="@+id/container_fist_gesture"
         android:layout_width="match_parent"
@@ -152,7 +149,6 @@
             android:layout_marginStart="14dp"
             android:background="@color/divider" />
 
-        <!-- 鎻℃嫵鍙傛暟鎶樺彔鏍囬锛堢粨鏋勪笌鍙虫尌/宸︽尌/鎹忓悎涓€鑷达紱鎻℃嫵闃堝€间綅浜庨珮绾ц缃級 -->
         <RelativeLayout
             android:id="@+id/row_toggle_fist_params"
             android:layout_width="match_parent"
@@ -176,7 +172,9 @@
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
                 android:layout_marginEnd="14dp"
-                android:src="@drawable/ic_chevron" />
+                android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron" />
         </RelativeLayout>
 
                 <LinearLayout
@@ -772,7 +770,6 @@ android:popupBackground="@color/spinner_popup_bg"
         android:layout_marginStart="14dp"
         android:background="@color/divider" />
 
-    <!-- 寮犳帉鎵嬪娍锛氫簲鎸囦几灞曚繚鎸佺墖鍒昏Е鍙戜竴娆℃搷浣?-->
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="48dp">
@@ -831,7 +828,6 @@ android:popupBackground="@color/spinner_popup_bg"
         android:layout_marginStart="14dp"
         android:background="@color/divider" />
 
-    <!-- 寮犳帉鎿嶄綔鍒嗘锛堢伆搴曟绾у尯锛屾湭寮€鍚椂闅愯棌锛?-->
     <LinearLayout
         android:id="@+id/container_palm_gesture"
         android:layout_width="match_parent"
@@ -918,7 +914,6 @@ android:popupBackground="@color/spinner_popup_bg"
             android:layout_marginStart="14dp"
             android:background="@color/divider" />
 
-        <!-- 寮犳帉鍙傛暟鎶樺彔鏍囬锛堢粨鏋勪笌鍙虫尌/宸︽尌/鎹忓悎涓€鑷达紱寮犳帉闃堝€间綅浜庨珮绾ц缃級 -->
         <RelativeLayout
             android:id="@+id/row_toggle_palm_params"
             android:layout_width="match_parent"
@@ -942,7 +937,9 @@ android:popupBackground="@color/spinner_popup_bg"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
                 android:layout_marginEnd="14dp"
-                android:src="@drawable/ic_chevron" />
+                android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron" />
         </RelativeLayout>
 
                 <LinearLayout

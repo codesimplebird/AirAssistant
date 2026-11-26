@@ -111,7 +111,9 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
             Navigation.findNavController(
                 requireActivity(), R.id.fragment_container
             ).navigate(R.id.action_camera_to_permissions)
+            return
         }
+        (activity as? MainActivity)?.startHandGestureServiceIfPermitted()
 
         // 前台激活：把结果路由到本 Fragment；模型常驻（与后台服务共用）
         LandmarkerManager.activeListener = this
@@ -369,6 +371,9 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         sw.isChecked = GestureSettings.gestureEnabled
         sw.setOnCheckedChangeListener { _, checked ->
             GestureSettings.updateGestureEnabled(checked)
+            if (!checked && GestureSettings.actionEnabled) {
+                GestureSettings.updateActionEnabled(false)
+            }
             (activity as? MainActivity)?.refreshQuickSwitches()
         }
     }
@@ -870,6 +875,8 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
             if (enabled) View.VISIBLE else View.GONE
         fragmentCameraBinding.overlay.visibility =
             if (enabled) View.VISIBLE else View.GONE
+        fragmentCameraBinding.viewfinderReticle.visibility =
+            if (enabled) View.VISIBLE else View.GONE
         fragmentCameraBinding.cameraOffPlaceholder.visibility =
             if (enabled) View.GONE else View.VISIBLE
         if (enabled) fragmentCameraBinding.modelLoading.visibility = View.GONE
@@ -978,8 +985,12 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
             imageProxy.close()
             return
         }
+        val appCtx = context?.applicationContext ?: run {
+            imageProxy.close()
+            return
+        }
         try {
-            LandmarkerManager.getOrCreate(requireContext()).detectLiveStream(
+            LandmarkerManager.getOrCreate(appCtx).detectLiveStream(
                 imageProxy = imageProxy,
                 isFrontCamera = cameraFacing == CameraSelector.LENS_FACING_FRONT
             )
@@ -1007,7 +1018,7 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
         activity?.runOnUiThread {
             if (_fragmentCameraBinding != null) {
                 fragmentCameraBinding.bottomSheetLayout.inferenceTimeValue.text =
-                    String.format("%d ms", resultBundle.inferenceTime)
+                    String.format(Locale.US, "%d ms", resultBundle.inferenceTime)
 
                 // Pass necessary information to OverlayView for drawing on the canvas
                 fragmentCameraBinding.overlay.setResults(
@@ -1025,6 +1036,7 @@ class CameraFragment : Fragment(), HandLandmarkerHelper.LandmarkerListener {
 
     override fun onError(error: String, errorCode: Int) {
         activity?.runOnUiThread {
+            if (!isAdded || _fragmentCameraBinding == null) return@runOnUiThread
             Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show()
             if (errorCode == HandLandmarkerHelper.GPU_ERROR) {
                 fragmentCameraBinding.bottomSheetLayout.spinnerDelegate.setSelection(

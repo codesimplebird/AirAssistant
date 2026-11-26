@@ -18,8 +18,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/app_background">
+    android:layout_height="match_parent">
 
     <RelativeLayout
         android:layout_width="match_parent"
@@ -55,13 +54,15 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <!-- 左侧品牌与无障碍状态胶囊 -->
+                <!-- 左侧品牌与无障碍状态胶囊（整体可点击跳转无障碍/查看状态） -->
                 <LinearLayout
                     android:id="@+id/top_brand_pill"
                     android:layout_width="wrap_content"
                     android:layout_height="36dp"
                     android:background="@drawable/bg_quick_pill"
+                    android:clickable="true"
                     android:elevation="4dp"
+                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="8dp"

@@ -13,14 +13,22 @@ object GestureFeedbackText {
         effective: Boolean,
         reason: String
     ): String {
-        val dirText = when (direction) {
-            WaveDetector.Direction.RIGHT -> context.getString(R.string.feedback_right_wave)
-            WaveDetector.Direction.LEFT -> context.getString(R.string.feedback_left_wave)
+        val (dirText, action) = when (direction) {
+            WaveDetector.Direction.RIGHT ->
+                context.getString(R.string.feedback_right_wave) to GestureSettings.rightWaveAction
+            WaveDetector.Direction.LEFT ->
+                context.getString(R.string.feedback_left_wave) to GestureSettings.leftWaveAction
             WaveDetector.Direction.NONE -> return ""
+        }
+        val actionLabel = when (action) {
+            GestureSettings.ACTION_SWIPE_DOWN -> context.getString(R.string.segment_down)
+            GestureSettings.ACTION_CLICK -> context.getString(R.string.action_click)
+            GestureSettings.ACTION_LONG_PRESS -> context.getString(R.string.action_longpress)
+            else -> context.getString(R.string.segment_up)
         }
         return buildString {
             append(if (effective) "✅ " else "⚠️ ")
-            append(dirText)
+            append(dirText).append(" → ").append(actionLabel)
             when {
                 effective -> append("  ").append(context.getString(R.string.feedback_applied))
                 reason == "cooldown" -> append("（")

@@ -16,9 +16,12 @@ object LocaleHelper {
     private const val PREFS_NAME = "app_settings"
     private const val KEY_LANGUAGE = "language"
 
-    fun getLanguage(context: Context): String =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_LANGUAGE, "en") ?: "en"
+    fun getLanguage(context: Context): String {
+        val saved = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_LANGUAGE, null)
+        if (!saved.isNullOrEmpty()) return saved
+        return if (Locale.getDefault().language.startsWith("zh")) "zh" else "en"
+    }
 
     fun setLanguage(context: Context, language: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

@@ -55,6 +55,8 @@ class HandGestureService : Service(), androidx.lifecycle.LifecycleOwner {
         private const val NOTIFICATION_ID = 1001
         /** 静默级通知通道（独立 id，避免旧通道上用户手动调高的通知设置） */
         private const val CHANNEL_ID = "hand_gesture_channel_silent"
+        const val ACTION_TOGGLE_ACTION = "com.codesimplebird.airassistant.ACTION_TOGGLE_ACTION"
+        const val ACTION_STOP_SERVICE = "com.codesimplebird.airassistant.ACTION_STOP_SERVICE"
 
         /**
          * 前台 CameraFragment 注册的回调：主界面/面板开关切换后同步 UI。
@@ -62,6 +64,9 @@ class HandGestureService : Service(), androidx.lifecycle.LifecycleOwner {
          */
         @Volatile
         var onGestureToggle: (() -> Unit)? = null
+
+        @Volatile
+        var onActionToggle: (() -> Unit)? = null
 
         @Volatile
         var onPreviewToggle: (() -> Unit)? = null
@@ -72,7 +77,8 @@ class HandGestureService : Service(), androidx.lifecycle.LifecycleOwner {
         /** 悬浮窗渲染节流：每 N 帧只渲染 1 帧，避免主线程被位图刷新拖垮 */
         private const val RENDER_EVERY_N_FRAMES = 3
 
-        /** 静态引用，供 Activity 调用 keepCameraAlive / releaseCamera */
+        /** 静态引用，供 Activity 调用 keepCameraAlive / releaseCamera（onDestroy 置空） */
+        @SuppressLint("StaticFieldLeak")
         @Volatile
         var instance: HandGestureService? = null
             private set
@@ -213,6 +219,30 @@ class HandGestureService : Service(), androidx.lifecycle.LifecycleOwner {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        when (intent?.action) {
+            ACTION_TOGGLE_ACTION -> {
+                GestureSettings.updateActionEnabled(!GestureSettings.actionEnabled)
+                updateNotification()
+                mainHandler.post {
+                    onActionToggle?.invoke()
+                    onGestureToggle?.invoke()
+                }
+                return START_STICKY
+            }
+            ACTION_STOP_SERVICE -> {
+                Log.d(TAG, "Notification requested stop service")
+                userSessionActive = false
+                releaseCameraInternal()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                } else {
+                    @Suppress("DEPRECATION")
+                    stopForeground(true)
+                }
+                stopSelf()
+                return START_NOT_STICKY
+            }
+        }
         if (appInForeground) {
             removeFloatingWindow()
         }
@@ -544,10 +574,28 @@ class HandGestureService : Service(), androidx.lifecycle.LifecycleOwner {
 
     private fun startForegroundServiceNotification() {
         val notification = createNotification()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        } catch (e: SecurityException) {
+            // Android 14+ 若相机权限在后台被撤回，禁止带 camera 类型启动前台服务，优雅退出防崩溃
+            Log.e(TAG, "缺少相机权限，无法启动相机前台服务: ${e.message}", e)
+            stopSelf()
+        } catch (e: Exception) {
+            Log.e(TAG, "启动前台服务失败: ${e.message}", e)
+            stopSelf()
+        }
+    }
+
+    private fun updateNotification() {
+        try {
+            val nm = getSystemService(NotificationManager::class.java)
+            nm?.notify(NOTIFICATION_ID, createNotification())
+        } catch (e: Exception) {
+            Log.w(TAG, "更新通知失败: ${e.message}")
         }
     }
 
@@ -564,10 +612,41 @@ class HandGestureService : Service(), androidx.lifecycle.LifecycleOwner {
             channel.setShowBadge(false)
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
+        val immutableFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        } else {
+            PendingIntent.FLAG_UPDATE_CURRENT
+        }
+        val openAppIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val openPendingIntent = PendingIntent.getActivity(this, 0, openAppIntent, immutableFlags)
+
+        val toggleIntent = Intent(this, HandGestureService::class.java).apply {
+            action = ACTION_TOGGLE_ACTION
+        }
+        val togglePendingIntent = PendingIntent.getService(this, 1, toggleIntent, immutableFlags)
+        val toggleLabel = ctx.getString(
+            if (GestureSettings.actionEnabled) R.string.notification_action_pause
+            else R.string.notification_action_resume
+        )
+
+        val stopIntent = Intent(this, HandGestureService::class.java).apply {
+            action = ACTION_STOP_SERVICE
+        }
+        val stopPendingIntent = PendingIntent.getService(this, 2, stopIntent, immutableFlags)
+        val contentText = ctx.getString(
+            if (GestureSettings.actionEnabled) R.string.notification_text
+            else R.string.notification_text_paused
+        )
+
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(ctx.getString(R.string.notification_title))
-            .setContentText(ctx.getString(R.string.notification_text))
+            .setContentText(contentText)
             .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .setContentIntent(openPendingIntent)
+            .addAction(0, toggleLabel, togglePendingIntent)
+            .addAction(0, ctx.getString(R.string.notification_action_exit), stopPendingIntent)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setSilent(true)
             .setOngoing(true)

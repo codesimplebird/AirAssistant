@@ -38,7 +38,6 @@
             android:background="@drawable/bg_card_feedback"
             android:orientation="vertical">
 
-            <!-- 閺勫墽銇氬Λ鈧�ù瀣絹缁€?-->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp">
@@ -69,7 +68,6 @@
                 android:layout_marginStart="14dp"
                 android:background="@color/divider" />
 
-            <!-- 閸氬骸褰撮弰鍓с仛閹绘劗銇?-->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp">
@@ -113,7 +111,6 @@
                 android:layout_marginStart="14dp"
                 android:background="@color/divider" />
 
-            <!-- 閹绘劗銇氶弮鍫曟毐 -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp">
@@ -168,7 +165,6 @@
             </RelativeLayout>
         </LinearLayout>
 
-        <!-- 閳烘劏鏅查埡鎰ㄦ櫜 閸掑棛绮嶉敍姘垛偓姘辨暏 閳烘劏鏅查埡鎰ㄦ櫜 -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -203,7 +199,6 @@
             android:background="@drawable/bg_card_general"
             android:orientation="vertical">
 
-            <!-- 閸氬骸褰存０鍕潔閹剚璇炵粣?-->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp">
@@ -402,31 +397,6 @@ android:popupBackground="@color/spinner_popup_bg"
             </RelativeLayout>
         </LinearLayout>
 
-        <!-- 閺冪娀娈扮喊宥堫啎缂冾喖鍙嗛崣?-->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_accessibility_settings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:background="@drawable/bg_btn_orange_gradient"
-            android:text="@string/button_accessibility_settings"
-            android:textColor="@android:color/white"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            app:rippleColor="@color/ripple_gray" />
-
-        <!-- 鐎瑰苯鍙忛柅鈧崙?-->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_exit"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_btn_red_gradient"
-            android:text="@string/button_exit"
-            android:textColor="@android:color/white"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            app:rippleColor="@color/ripple_gray" />
 
         <!-- 后台保活：电池优化白名单 + MIUI 自启动引导 -->
         <LinearLayout
@@ -480,7 +450,7 @@ android:popupBackground="@color/spinner_popup_bg"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:layout_marginTop="10dp"
-                android:background="?attr/selectableItemBackground"
+                android:background="@drawable/bg_btn_secondary_pill"
                 android:clickable="true"
                 android:focusable="true"
                 android:paddingStart="14dp"
@@ -506,7 +476,7 @@ android:popupBackground="@color/spinner_popup_bg"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:layout_marginTop="6dp"
-                android:background="?attr/selectableItemBackground"
+                android:background="@drawable/bg_btn_secondary_pill"
                 android:clickable="true"
                 android:focusable="true"
                 android:paddingStart="14dp"
@@ -579,7 +549,7 @@ android:popupBackground="@color/spinner_popup_bg"
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:layout_marginTop="10dp"
-                android:background="?attr/selectableItemBackground"
+                android:background="@drawable/bg_btn_secondary_pill"
                 android:clickable="true"
                 android:focusable="true"
                 android:paddingStart="14dp"
@@ -592,4 +562,34 @@ android:popupBackground="@color/spinner_popup_bg"
                 android:textStyle="bold" />
 
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_accessibility_settings"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_btn_orange_gradient"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/button_accessibility_settings"
+            android:textColor="@android:color/white"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="@null"
+            app:rippleColor="@color/ripple_gray" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_exit"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_btn_red_gradient"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="@string/button_exit"
+            android:textColor="@android:color/white"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:backgroundTint="@null"
+            app:rippleColor="@color/ripple_gray" />
 </LinearLayout>

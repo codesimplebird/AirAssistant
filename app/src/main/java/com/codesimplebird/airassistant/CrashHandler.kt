@@ -21,18 +21,25 @@ object CrashHandler {
     private const val KEY_EXIT_NORMAL = "exit_normal"
 
     private lateinit var prefs: SharedPreferences
+    private var previousHandler: Thread.UncaughtExceptionHandler? = null
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        previousHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             try {
                 writeCrashLog(context, thread, throwable)
                 prefs.edit().putBoolean(KEY_EXIT_NORMAL, false).apply()
             } catch (ignored: Exception) {
             }
-            // 交给系统默认处理器，保持平台崩溃行为（弹窗/重启）
-            throwable.printStackTrace()
-            android.os.Process.killProcess(android.os.Process.myPid())
+            // 委托给系统默认异常处理器，保留平台崩溃上报与进程终止行为
+            val prev = previousHandler
+            if (prev != null) {
+                prev.uncaughtException(thread, throwable)
+            } else {
+                throwable.printStackTrace()
+                android.os.Process.killProcess(android.os.Process.myPid())
+            }
         }
     }
 

@@ -7,6 +7,10 @@
     <string name="notification_channel_name">隔空手势识别</string>
     <string name="notification_title">隔空助手运行中</string>
     <string name="notification_text">正在通过摄像头检测手势…</string>
+    <string name="notification_text_paused">手势控制已暂停 · 点击通知恢复</string>
+    <string name="notification_action_pause">暂停控制</string>
+    <string name="notification_action_resume">恢复控制</string>
+    <string name="notification_action_exit">退出</string>
 
     <string name="alt_bottom_sheet_chevron">底部面板展开指示</string>
     <string name="alt_bottom_sheet_max_results_button_minus">减少最大手部数量按钮</string>
@@ -45,7 +49,7 @@
     <string name="help_palm_sensitivity">手指伸展程度需超过该值才判定为张掌。数值越大，需要伸得越开才触发（越难触发）。</string>
     <string name="help_right_wave">检测到手掌向右挥动时执行指定操作（上滑/下滑/点击/长按）。挥动距离与速度可在“识别灵敏度”中调整。</string>
     <string name="help_left_wave">检测到手掌向左挥动时执行指定操作（上滑/下滑/点击/长按）。挥动距离与速度可在“识别灵敏度”中调整。</string>
-    <string name="help_pinch">拇指与食指捏合后松开时执行一次操作（上滑/下滑/点击/长按）。</string>
+    <string name="help_pinch">拇指与食指捏合后松开触发一次操作（上滑/下滑/点击/长按），或选择「拖动」后捏合按住并移动来拖拽屏幕。</string>
     <string name="help_wave_distance">挥手移动的最小距离（相对画面比例）。数值越小，轻微挥手即可触发，但误触可能增多。</string>
     <string name="help_wave_speed">挥手所需的最低挥动速度（挥得越快越容易触发）。数值越小越灵敏。</string>
     <string name="help_pinch_threshold">指尖距离（相对手掌宽度）小于该值即判定为捏合。数值越小，手指需靠得更近才触发（越难触发）。</string>
@@ -99,14 +103,14 @@
     <string name="label_longpress_duration">长按持续时间</string>
     <string name="label_position_unit">位置单位</string>
     <string name="unit_percent">百分比</string>
-    <string name="unit_pixel">坐标</string>
+    <string name="unit_pixel">像素</string>
 
-    <string name="feedback_right_wave">检测到右挥手 → 上滑</string>
-    <string name="feedback_left_wave">检测到左挥手 → 下滑</string>
+    <string name="feedback_right_wave">右挥手</string>
+    <string name="feedback_left_wave">左挥手</string>
     <string name="feedback_applied">已生效</string>
     <string name="feedback_not_applied_cooldown">未生效：间隔未到</string>
     <string name="feedback_not_applied_disabled">未生效：手势识别已关闭</string>
-    <string name="feedback_not_applied_action_off">未生效：滑动操作已关闭</string>
+    <string name="feedback_not_applied_action_off">未生效：屏幕操作已关闭</string>
     <string name="feedback_not_applied_accessibility">未生效：无障碍服务未开启</string>
 
     <string name="accessibility_status_on">● 无障碍：已开启</string>
@@ -136,7 +140,7 @@
     <string name="permission_required">需要相机权限</string>
     <string name="permission_guide_settings">手势识别需要相机权限，请在系统设置中开启</string>
 
-    <string name="accessibility_off_prompt">隔空手势控制已停用，点击状态角标可重新开启</string>
+    <string name="accessibility_off_prompt">无障碍服务未开启，点击左上角状态胶囊可前往开启</string>
 
     <string name="label_camera_preview">相机画面</string>
     <string name="camera_preview_off">相机画面已关闭</string>
@@ -144,6 +148,15 @@
     <string name="camera_off_status_badge">后台识别运行中</string>
     <string name="camera_off_power_tip">省电模式已生效 · 挥手与捏合手势仍可正常触发</string>
     <string name="label_hud_opacity">HUD 透明度</string>
+    <string name="label_params">参数设置</string>
+    <string name="permission_title">需要相机权限</string>
+    <string name="permission_desc">前置摄像头仅用于在设备本地实时识别手势，不会保存、录制或上传任何画面。</string>
+    <string name="permission_grant_btn">授予相机权限</string>
+    <string name="onboarding_accessibility_title">开启无障碍以启用隔空控制</string>
+    <string name="onboarding_accessibility_msg">隔空助手需要无障碍服务来替你执行滑动、点击与长按。\n\n1. 点击下方「去开启无障碍」进入系统无障碍设置\n2. 找到并开启「隔空助手」\n3. 回到应用即可隔空挥手操作</string>
+    <string name="onboarding_later">稍后再说</string>
+    <string name="onboarding_go_enable">去开启无障碍</string>
+    <string name="accessibility_status_on_toast">无障碍服务已连接并运行中</string>
 
     <string name="label_gesture_action_section">手势操作</string>
     <string name="tab_gesture">手势动作</string>
@@ -186,8 +199,8 @@
     <string name="keep_battery_ok">电池优化：已加入白名单</string>
     <string name="keep_battery_off">电池优化：受限制，后台手势可能被系统结束</string>
     <string name="keep_battery_button">加入白名单</string>
-    <string name="keep_miui_hint">MIUI 提示：建议在应用信息中开启「自启动」以稳定后台识别</string>
-    <string name="keep_miui_button">自启动设置</string>
+    <string name="keep_miui_hint">后台保活提示：部分系统需在应用信息中允许「自启动」与无限制后台运行</string>
+    <string name="keep_miui_button">应用后台设置</string>
 
     <string-array name="performance_mode_entries">
         <item>@string/performance_mode_auto</item>

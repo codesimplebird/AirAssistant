@@ -193,6 +193,11 @@ class GestureAccessibilityService : AccessibilityService() {
     }
 
     private fun performDragStart(x: Float, y: Float) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) {
+            // API 24-25 不支持分段续接 stroke，降级为普通点击避免 NoSuchMethodError 崩溃
+            performTapAt(x, y, 120L)
+            return
+        }
         val path = Path()
         path.moveTo(x, y)
         val stroke = GestureDescription.StrokeDescription(
@@ -209,6 +214,7 @@ class GestureAccessibilityService : AccessibilityService() {
     }
 
     private fun performDragMove(x: Float, y: Float) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
         val current = dragStroke ?: return
         // 续接段必须从上一段终点开始，否则系统可能拒绝或产生断点
         val path = Path()
@@ -226,6 +232,7 @@ class GestureAccessibilityService : AccessibilityService() {
     }
 
     private fun performDragEnd(x: Float, y: Float) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
         val current = dragStroke ?: return
         val path = Path()
         path.moveTo(dragLastX, dragLastY)

@@ -135,6 +135,8 @@
                     android:layout_centerVertical="true"
                     android:layout_marginEnd="14dp"
                     android:rotation="180"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_chevron" />
             </RelativeLayout>
 
@@ -319,6 +321,8 @@
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
                     android:layout_marginEnd="14dp"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_chevron" />
             </RelativeLayout>
 
@@ -1084,6 +1088,8 @@ android:popupBackground="@color/spinner_popup_bg"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
                     android:layout_marginEnd="14dp"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_chevron" />
             </RelativeLayout>
 
@@ -1875,7 +1881,9 @@ android:popupBackground="@color/spinner_popup_bg"
                         android:layout_alignParentEnd="true"
                         android:layout_centerVertical="true"
                         android:layout_marginEnd="14dp"
-                        android:src="@drawable/ic_chevron" />
+                        android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_chevron" />
                 </RelativeLayout>
 
                 <!-- 捏合参数区：内容随捏合操作类型联动 -->
@@ -2533,6 +2541,8 @@ android:popupBackground="@color/spinner_popup_bg"
                     android:layout_centerVertical="true"
                     android:layout_marginEnd="14dp"
                     android:rotation="180"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_chevron" />
             </RelativeLayout>
 

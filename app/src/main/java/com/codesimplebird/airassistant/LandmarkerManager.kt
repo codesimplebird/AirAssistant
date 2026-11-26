@@ -1,5 +1,6 @@
 package com.codesimplebird.airassistant
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import com.google.mediapipe.tasks.vision.core.RunningMode
@@ -32,6 +33,7 @@ object LandmarkerManager {
         }
     }
 
+    @SuppressLint("StaticFieldLeak")
     @Volatile
     private var helper: HandLandmarkerHelper? = null
 

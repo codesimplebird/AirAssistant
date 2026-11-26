@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="app_name">Air Assistant</string>
     <string name="app_brand_name">Air Assistant</string>
     <string name="media_pipe">MediaPipe</string>
@@ -7,6 +7,10 @@
     <string name="notification_channel_name">Air gesture recognition</string>
     <string name="notification_title">Air Assistant is running</string>
     <string name="notification_text">Detecting hand gestures with the camera…</string>
+    <string name="notification_text_paused">Gesture control paused · Tap to open</string>
+    <string name="notification_action_pause">Pause</string>
+    <string name="notification_action_resume">Resume</string>
+    <string name="notification_action_exit">Exit</string>
 
     <string name="alt_bottom_sheet_chevron">Bottom sheet expandable indicator</string>
     <string name="alt_bottom_sheet_max_results_button_minus">Decreasing maximum hand results button</string>
@@ -42,7 +46,7 @@
     <string name="help_palm_sensitivity">An open palm is recognized when finger extension exceeds this value. Higher values require wider fingers to trigger (harder).</string>
     <string name="help_right_wave">When a rightward wave is detected, the assigned action runs (swipe up/down, click, long press). Tune wave distance and speed under Sensitivity.</string>
     <string name="help_left_wave">When a leftward wave is detected, the assigned action runs (swipe up/down, click, long press). Tune wave distance and speed under Sensitivity.</string>
-    <string name="help_pinch">Pinching the thumb and index finger together and releasing triggers one action (swipe up/down, click, long press).</string>
+    <string name="help_pinch">Pinching the thumb and index finger and releasing triggers one action (swipe up/down, click, long press), or select Drag to pinch-hold and move across the screen.</string>
     <string name="help_wave_distance">Minimum hand movement (relative to frame) to trigger a wave. Lower values trigger on lighter waves but may cause false triggers.</string>
     <string name="help_wave_speed">Minimum wave speed to trigger recognition (faster waves trigger more easily). Lower values are more sensitive.</string>
     <string name="help_pinch_threshold">A pinch is recognized when the fingertip distance (relative to palm width) drops below this value. Lower values require fingertips closer together (harder).</string>
@@ -104,12 +108,12 @@
         <item>@string/unit_pixel</item>
     </string-array>
 
-    <string name="feedback_right_wave">Right wave → Swipe Up</string>
-    <string name="feedback_left_wave">Left wave → Swipe Down</string>
+    <string name="feedback_right_wave">Right wave</string>
+    <string name="feedback_left_wave">Left wave</string>
     <string name="feedback_applied">Applied</string>
     <string name="feedback_not_applied_cooldown">Not applied: cooldown</string>
     <string name="feedback_not_applied_disabled">Not applied: gesture recognition off</string>
-    <string name="feedback_not_applied_action_off">Not applied: swipe control off</string>
+    <string name="feedback_not_applied_action_off">Not applied: screen actions off</string>
     <string name="feedback_not_applied_accessibility">Not applied: accessibility service off</string>
 
     <string name="accessibility_status_on">● Accessibility: On</string>
@@ -139,7 +143,7 @@
     <string name="permission_required">Camera permission required</string>
     <string name="permission_guide_settings">Camera access is required for hand tracking. Please enable it in Settings.</string>
 
-    <string name="accessibility_off_prompt">Air gesture control is off. Tap the status badge to re-enable.</string>
+    <string name="accessibility_off_prompt">Accessibility service is off. Tap the top-left badge to enable.</string>
 
     <string name="label_camera_preview">Camera Preview</string>
     <string name="camera_preview_off">Camera preview is off</string>
@@ -147,6 +151,14 @@
     <string name="camera_off_status_badge">Background recognition active</string>
     <string name="camera_off_power_tip">Power-saving mode · Wave &amp; pinch gestures stay active</string>
     <string name="label_hud_opacity">HUD Opacity</string>
+    <string name="permission_title">Camera Permission Required</string>
+    <string name="permission_desc">The front camera is used strictly on-device for real-time gesture recognition. No frames are stored or uploaded.</string>
+    <string name="permission_grant_btn">Grant Camera Permission</string>
+    <string name="onboarding_accessibility_title">Enable Accessibility Service</string>
+    <string name="onboarding_accessibility_msg">Air Assistant needs Accessibility permission to perform swipes, clicks, and long presses for you.\n\n1. Tap \"Enable Now\" to open Accessibility settings\n2. Turn on \"Air Assistant\"\n3. Return here to control your phone hands-free</string>
+    <string name="onboarding_later">Later</string>
+    <string name="onboarding_go_enable">Enable Now</string>
+    <string name="accessibility_status_on_toast">Accessibility service is active</string>
 
     <string name="label_gesture_action_section">Gesture Actions</string>
     <string name="tab_gesture">Actions</string>
@@ -183,7 +195,7 @@
     <string name="help_fist">Clenching all four fingers into a fist triggers one action after it is held briefly. Useful as a confirmation gesture.</string>
     <string name="help_palm">Opening the whole hand with straight fingers triggers one action. The pose must be held briefly to avoid accidental triggers.</string>
 
-    <string name="quick_gesture_label">Screen Actions</string>
+    <string name="quick_gesture_label">Actions</string>
     <string name="quick_camera_label">Camera</string>
     <string name="label_show_debug_on_main">Show Debug Parameters on Main</string>
     <string name="help_show_debug_on_main">When enabled, MediaPipe ML confidence thresholds, delegate selector, and inference stats can be viewed and adjusted from the main screen bottom panel.</string>
@@ -192,8 +204,8 @@
     <string name="keep_battery_ok">Battery optimization: whitelisted</string>
     <string name="keep_battery_off">Battery optimization: restricted — background gestures may be killed</string>
     <string name="keep_battery_button">Add to whitelist</string>
-    <string name="keep_miui_hint">MIUI: also enable Auto-start in app info for stable background detection</string>
-    <string name="keep_miui_button">Auto-start settings</string>
+    <string name="keep_miui_hint">Tip: enable Auto-start / unrestricted background activity in app settings if needed</string>
+    <string name="keep_miui_button">App Background Settings</string>
 
     <string-array name="delegate_spinner_titles">
         <item>CPU</item>

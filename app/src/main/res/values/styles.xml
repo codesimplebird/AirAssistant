@@ -25,10 +25,26 @@
         <!-- Secondary brand color. -->
         <item name="colorSecondary">@color/mp_color_secondary</item>
         <item name="colorSecondaryVariant">@color/mp_color_secondary_variant</item>
+        <item name="colorAccent">@color/brand_orange</item>
         <item name="colorError">@color/mp_color_error</item>
+        <item name="materialAlertDialogTheme">@style/AppAlertDialogTheme</item>
         <!-- Status bar color. -->
         <item name="android:statusBarColor">?attr/colorPrimary</item>
         <!-- Customize your theme here. -->
+    </style>
+
+    <style name="AppAlertDialogTheme" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorPrimary">@color/brand_orange_deep</item>
+        <item name="buttonBarPositiveButtonStyle">@style/AppDialogPositiveButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/AppDialogNegativeButton</item>
+    </style>
+
+    <style name="AppDialogPositiveButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/brand_orange_deep</item>
+    </style>
+
+    <style name="AppDialogNegativeButton" parent="Widget.MaterialComponents.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/text_secondary</item>
     </style>
 
     <style name="BottomSheetSpinnerItemStyle" parent="Widget.AppCompat.DropDownItem.Spinner">

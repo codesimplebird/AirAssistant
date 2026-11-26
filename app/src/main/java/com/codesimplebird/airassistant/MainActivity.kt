@@ -121,15 +121,10 @@ class MainActivity : AppCompatActivity() {
         applyHudOpacity()
         onHudOpacityChanged?.invoke()
 
-        // 启动前台服务（只创建通知 + 悬浮窗，不绑定摄像头）
+        // 启动前台服务（必须已授予 CAMERA 权限，否则 Android 14+ camera 类型前台服务会抛 SecurityException）
         HandGestureService.appInForeground = true
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(Intent(this, HandGestureService::class.java))
-        } else {
-            startService(Intent(this, HandGestureService::class.java))
-        }
-        // 标记用户会话活跃（START_STICKY 重启检测用，exitApp 时清除）
         HandGestureService.userSessionActive = true
+        startHandGestureServiceIfPermitted()
 
         // 上次异常退出提示（崩溃恢复告知）
         if (CrashHandler.wasAbnormalExit()) {
@@ -138,14 +133,8 @@ class MainActivity : AppCompatActivity() {
             ).show()
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(
-                    this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101
-                )
-            }
-        }
+        // 通知权限延后至相机权限授予后再请求，避免与 PermissionsFragment 的相机弹窗并发冲突
+        requestNotificationPermissionIfNeeded()
         // 悬浮窗权限只在用户开启"后台预览"功能时才需要引导，
         // 避免默认关闭时每次启动都打断用户
         if (GestureSettings.floatingWindowEnabled && !Settings.canDrawOverlays(this)) {
@@ -184,6 +173,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         HandGestureService.appInForeground = true
+        HandGestureService.onActionToggle = { refreshQuickSwitches() }
+        startHandGestureServiceIfPermitted()
         updateAccessibilityStatus()
         // 无障碍服务连接是异步的，延迟再刷一次
         statusHandler.removeCallbacksAndMessages(null)
@@ -198,6 +189,54 @@ class MainActivity : AppCompatActivity() {
         // 相机画面关闭时：让后台服务保持相机（前台显示占位）
         if (GestureSettings.cameraPreviewEnabled) {
             HandGestureService.instance?.releaseCamera()
+        }
+    }
+
+    override fun onPause() {
+        HandGestureService.onActionToggle = null
+        super.onPause()
+    }
+
+    private var notificationPromptedThisSession = false
+
+    /** 仅在已取得相机权限、且已展示过无障碍引导后再请求通知权限，避免首次启动多个弹窗重叠 */
+    fun requestNotificationPermissionIfNeeded() {
+        if (notificationPromptedThisSession) return
+        if (!com.codesimplebird.airassistant.fragment.PermissionsFragment.hasPermissions(this)) return
+        if (onboardingDialogShowing) return
+        val prefs = getSharedPreferences("app_session", Context.MODE_PRIVATE)
+        if (GestureAccessibilityService.instance == null &&
+            !prefs.getBoolean("accessibility_guide_shown", false)
+        ) {
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPromptedThisSession = true
+            ActivityCompat.requestPermissions(
+                this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101
+            )
+        }
+    }
+
+    /** 仅在拥有 CAMERA 权限时启动前台相机服务，防止 Android 14+ 首次冷启动崩溃 */
+    fun startHandGestureServiceIfPermitted() {
+        if (!com.codesimplebird.airassistant.fragment.PermissionsFragment.hasPermissions(this)) {
+            return
+        }
+        requestNotificationPermissionIfNeeded()
+        if (HandGestureService.instance != null) return
+        try {
+            val serviceIntent = Intent(this, HandGestureService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(serviceIntent)
+            } else {
+                startService(serviceIntent)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to start HandGestureService", e)
         }
     }
 
@@ -236,7 +275,11 @@ class MainActivity : AppCompatActivity() {
         refreshQuickSwitches()
 
         activityMainBinding.quickGestureSwitch.setOnCheckedChangeListener { _, checked ->
+            if (checked && !GestureSettings.gestureEnabled) {
+                GestureSettings.updateGestureEnabled(true)
+            }
             GestureSettings.updateActionEnabled(checked)
+            HandGestureService.onGestureToggle?.invoke()
         }
 
         activityMainBinding.quickCameraSwitch.setOnCheckedChangeListener { _, checked ->
@@ -251,7 +294,11 @@ class MainActivity : AppCompatActivity() {
         activityMainBinding.quickGestureSwitch.setOnCheckedChangeListener(null)
         activityMainBinding.quickGestureSwitch.isChecked = GestureSettings.actionEnabled
         activityMainBinding.quickGestureSwitch.setOnCheckedChangeListener { _, checked ->
+            if (checked && !GestureSettings.gestureEnabled) {
+                GestureSettings.updateGestureEnabled(true)
+            }
             GestureSettings.updateActionEnabled(checked)
+            HandGestureService.onGestureToggle?.invoke()
         }
         activityMainBinding.quickCameraSwitch.setOnCheckedChangeListener(null)
         activityMainBinding.quickCameraSwitch.isChecked = GestureSettings.cameraPreviewEnabled
@@ -279,9 +326,13 @@ class MainActivity : AppCompatActivity() {
             controller.isAppearanceLightStatusBars = lightBars
             controller.isAppearanceLightNavigationBars = lightBars
         } else {
+            val navBarFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            } else {
+                0
+            }
             val lightFlags = if (lightBars) {
-                (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-                    or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
+                (View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or navBarFlag)
             } else {
                 0
             }
@@ -367,6 +418,12 @@ class MainActivity : AppCompatActivity() {
         )
         dot.contentDescription = dotDesc
         dotHit.contentDescription = dotDesc
+        val willShowOnboarding = !connected &&
+            !onboardingDialogShowing &&
+            com.codesimplebird.airassistant.fragment.PermissionsFragment.hasPermissions(this) &&
+            !getSharedPreferences("app_session", Context.MODE_PRIVATE)
+                .getBoolean("accessibility_guide_shown", false)
+
         if (lastAccessibilityConnected != connected) {
             lastAccessibilityConnected = connected
             dot.animate().scaleX(0.6f).scaleY(0.6f).setDuration(120L).withEndAction {
@@ -376,8 +433,11 @@ class MainActivity : AppCompatActivity() {
                 dot.animate().scaleX(1f).scaleY(1f)
                     .setDuration(240L).setInterpolator(OvershootInterpolator(2f)).start()
             }.start()
-            // 服务断开（之前是开启状态）：提示用户可一键去启用
-            if (!connected) {
+            // 仅在已有相机权限且不会立即弹出引导弹窗时弹 Toast，避免弹窗与 Toast 重叠
+            if (!connected &&
+                !willShowOnboarding &&
+                com.codesimplebird.airassistant.fragment.PermissionsFragment.hasPermissions(this)
+            ) {
                 showAccessibilityOffPrompt()
             }
         } else {
@@ -385,15 +445,54 @@ class MainActivity : AppCompatActivity() {
                 if (connected) R.drawable.bg_dot_ok else R.drawable.bg_dot_bad
             )
         }
-        // 未开启时：点击状态点直达无障碍设置（一键启用）
-        dotHit.setOnClickListener {
+        // 点击左侧状态胶囊或红点：未开启直达无障碍设置，已开启给予轻提示
+        val statusClick = View.OnClickListener {
             if (!connected) {
-                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                try {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                } catch (e: Exception) {
+                    startActivity(Intent(Settings.ACTION_SETTINGS))
+                }
+            } else {
+                android.widget.Toast.makeText(
+                    this, R.string.accessibility_status_on_toast, android.widget.Toast.LENGTH_SHORT
+                ).show()
             }
         }
+        dotHit.setOnClickListener(statusClick)
+        activityMainBinding.topBrandPill.setOnClickListener(statusClick)
+        maybeShowAccessibilityOnboarding(connected)
     }
 
     private var accessibilityPromptShown = false
+    private var onboardingDialogShowing = false
+
+    /** 首次安装且已有相机权限但未开启无障碍时，弹窗清晰引导两步开启 */
+    private fun maybeShowAccessibilityOnboarding(connected: Boolean) {
+        if (connected || onboardingDialogShowing) return
+        if (!com.codesimplebird.airassistant.fragment.PermissionsFragment.hasPermissions(this)) return
+        val prefs = getSharedPreferences("app_session", Context.MODE_PRIVATE)
+        if (prefs.getBoolean("accessibility_guide_shown", false)) return
+        prefs.edit().putBoolean("accessibility_guide_shown", true).apply()
+        onboardingDialogShowing = true
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.onboarding_accessibility_title)
+            .setMessage(R.string.onboarding_accessibility_msg)
+            .setPositiveButton(R.string.onboarding_go_enable) { _, _ ->
+                onboardingDialogShowing = false
+                try {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                } catch (e: Exception) {
+                    startActivity(Intent(Settings.ACTION_SETTINGS))
+                }
+            }
+            .setNegativeButton(R.string.onboarding_later) { _, _ ->
+                onboardingDialogShowing = false
+                requestNotificationPermissionIfNeeded()
+            }
+            .setOnDismissListener { onboardingDialogShowing = false }
+            .show()
+    }
 
     /** 服务断开提示（每次会话最多提示一次，避免打扰） */
     private fun showAccessibilityOffPrompt() {
@@ -554,8 +653,10 @@ class MainActivity : AppCompatActivity() {
             if (LandmarkerManager.initFailed) R.string.diag_model_failed
             else R.string.diag_model_ok
         )
+        val hasCamera = com.codesimplebird.airassistant.fragment.PermissionsFragment.hasPermissions(this) &&
+            packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
         view.findViewById<TextView>(R.id.diag_camera_status).text = getString(
-            R.string.diag_camera_ok
+            if (hasCamera) R.string.diag_camera_ok else R.string.diag_camera_failed
         )
         view.findViewById<TextView>(R.id.diag_crash_count).text = getString(
             R.string.diag_crash_count, AppLog.crashLogs().size
@@ -930,22 +1031,26 @@ class MainActivity : AppCompatActivity() {
         bindUnitSpinner(R.id.spinner_unit_m, GestureSource.PALM)
         refreshPositionValues()
 
-        // 右挥/左挥操作分段：上滑(0) / 下滑(1) / 点击(2) / 长按(3)
+        // 方向/动作分段：支持 4 段或 5 段（捏合含第 5 段「拖动」）互锁刷新
         fun bindDirectionSegment(
             segUp: TextView, segDown: TextView, segClick: TextView, segLongPress: TextView,
-            current: () -> Int, update: (Int) -> Unit, refreshAll: () -> Unit
+            current: () -> Int, update: (Int) -> Unit, refreshAll: () -> Unit,
+            segDrag: TextView? = null
         ) {
             fun refresh() {
-                segUp.isSelected = current() == GestureSettings.ACTION_SWIPE_UP
-                segDown.isSelected = current() == GestureSettings.ACTION_SWIPE_DOWN
-                segClick.isSelected = current() == GestureSettings.ACTION_CLICK
-                segLongPress.isSelected = current() == GestureSettings.ACTION_LONG_PRESS
+                val cur = current()
+                segUp.isSelected = cur == GestureSettings.ACTION_SWIPE_UP
+                segDown.isSelected = cur == GestureSettings.ACTION_SWIPE_DOWN
+                segClick.isSelected = cur == GestureSettings.ACTION_CLICK
+                segLongPress.isSelected = cur == GestureSettings.ACTION_LONG_PRESS
+                segDrag?.isSelected = cur == GestureSettings.ACTION_DRAG
             }
             refresh()
             segUp.setOnClickListener { update(GestureSettings.ACTION_SWIPE_UP); refresh(); refreshAll(); it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK) }
             segDown.setOnClickListener { update(GestureSettings.ACTION_SWIPE_DOWN); refresh(); refreshAll(); it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK) }
             segClick.setOnClickListener { update(GestureSettings.ACTION_CLICK); refresh(); refreshAll(); it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK) }
             segLongPress.setOnClickListener { update(GestureSettings.ACTION_LONG_PRESS); refresh(); refreshAll(); it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK) }
+            segDrag?.setOnClickListener { update(GestureSettings.ACTION_DRAG); refresh(); refreshAll(); it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK) }
         }
 
         // 右挥/左挥参数区折叠：点击标题展开/收起（箭头旋转 + 参数区渐变动效）
@@ -1246,21 +1351,9 @@ class MainActivity : AppCompatActivity() {
             view.findViewById(R.id.seg_pinch_longpress),
             { GestureSettings.pinchAction },
             { GestureSettings.updatePinchAction(it) },
-            { refreshActionVisibility() }
+            { refreshActionVisibility() },
+            segDrag = view.findViewById(R.id.seg_pinch_drag)
         )
-        // 捏合第 5 段：拖动（捏合按住并移动）
-        val segPinchDrag = view.findViewById<TextView>(R.id.seg_pinch_drag)
-        fun refreshPinchDrag() {
-            segPinchDrag.isSelected =
-                GestureSettings.pinchAction == GestureSettings.ACTION_DRAG
-        }
-        refreshPinchDrag()
-        segPinchDrag.setOnClickListener {
-            GestureSettings.updatePinchAction(GestureSettings.ACTION_DRAG)
-            refreshPinchDrag()
-            refreshActionVisibility()
-            it.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
-        }
         bindDirectionSegment(
             view.findViewById(R.id.seg_fist_up),
             view.findViewById(R.id.seg_fist_down),
@@ -1376,7 +1469,7 @@ class MainActivity : AppCompatActivity() {
         val hudOpacityPlus = view.findViewById<View>(R.id.hud_opacity_plus)
         if (hudOpacityValue != null && hudOpacityMinus != null && hudOpacityPlus != null) {
             fun renderHudOpacity() {
-                hudOpacityValue.text = "${GestureSettings.hudOpacityPercent}%"
+                hudOpacityValue.text = String.format(Locale.US, "%d%%", GestureSettings.hudOpacityPercent)
             }
             fun pulseOpacity() {
                 hudOpacityValue.animate().cancel()
